@@ -47,3 +47,46 @@
 	background: #d7ad57;
 	color: #111;
 }
+
+// Notices must occupy their own row beneath the header, including startup failures.
+html[data-dxgym-theme] body.dxgym-page #dxgym-app {
+ &.has-gym-notice .dxgym-topbar {
+  position: relative;
+  inset: auto;
+  background: var(--gym-page);
+  border-bottom: 1px solid var(--gym-line);
+  color: var(--gym-text);
+  .dxgym-breadcrumb, .dxgym-breadcrumb > span:last-child, .dxgym-topbar-note { color: inherit; }
+ }
+ .dxgym-notice:not([hidden]):not(.is-comparison-full) {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 18px clamp(18px, 3vw, 32px);
+  padding: 18px 20px;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  clip-path: none;
+  opacity: 1;
+  transform: none;
+  border: 1px solid var(--gym-accent, #d7ad57);
+  border-left-width: 3px;
+  background: #302819;
+  color: #fff0cc;
+  font-size: 14px;
+  line-height: 1.6;
+  > span { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+  > button { flex: 0 0 auto; min-height: 44px; margin: 0; }
+ }
+}
+html[data-dxgym-theme] body.dxgym-page #dxgym-app.has-gym-notice {
+ .dxgym-topbar.is-over-workspace-hero :is(.dxgym-breadcrumb, .dxgym-breadcrumb > span:last-child, .dxgym-topbar-note, .dxgym-theme-toggle, .dxgym-menu-toggle) { color: var(--gym-text); }
+ .dxgym-content > .dxgym-hero { margin-top: 0; }
+}
