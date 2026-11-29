@@ -18,7 +18,7 @@ $navigation = ['overview'=>'Overview','league'=>'League Table','explorer'=>'Gym 
 <body <?php body_class('dxgym-page'); ?>>
 <?php wp_body_open(); ?>
 <a class="dxgym-skip" href="#dxgym-content">Skip to gym workspace</a>
-<div class="dxgym-app" id="dxgym-app" data-api="<?php echo esc_url(rest_url('dxndre/v1/gym-dashboard')); ?>" data-base="<?php echo esc_url(dxgym_url()); ?>" data-selected="<?php echo esc_attr(implode(',',$state['compare'])); ?>">
+<div class="dxgym-app" id="dxgym-app" data-manifest="<?php echo esc_url(function_exists('dx_data_engine') ? dx_data_engine()->url.'/gyms/manifest.json' : content_url('/uploads/dx-data/gyms/manifest.json')); ?>" data-engine-client="<?php echo esc_url(plugins_url('dx-data-engine/Frontend/gyms.js')); ?>" data-base="<?php echo esc_url(dxgym_url()); ?>" data-selected="<?php echo esc_attr(implode(',',$state['compare'])); ?>">
 	<button class="dxgym-drawer-shade" type="button" aria-label="Close gym navigation" hidden></button>
 	<aside class="dxgym-sidebar" id="dxgym-sidebar" aria-label="Gym League navigation">
 		<a class="dxgym-brand" href="<?php echo esc_url(home_url('/fitness/')); ?>" aria-label="DXNDRE Fitness — back to fitness"><span>dx<i>.</i></span><strong>Fitness</strong></a>

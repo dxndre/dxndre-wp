@@ -1155,9 +1155,23 @@ function initEditorialRefinements() {
 	});
 	const app = document.querySelector('#dxgym-app');
 	if (!app) return;
+ // Cached legacy HTML may outlive a theme deployment. Resolve only static engine paths;
+ // never fall back to the retired PHP renderer.
+ const themeScript=[...document.scripts].find(script=>/\/themes\/[^/]+\/build\/index\.js(?:[?#]|$)/.test(script.src));
+ const clientURL=app.dataset.engineClient || (themeScript && new URL('../../../plugins/dx-data-engine/Frontend/gyms.js'+new URL(themeScript.src).search,themeScript.src).href);
+ const manifestURL=app.dataset.manifest || (themeScript && new URL('../../../uploads/dx-data/gyms/manifest.json',themeScript.src).href);
  let gymClient;
- try { const module = await import(/* webpackIgnore: true */ app.dataset.engineClient); gymClient = await module.createGymClient(app.dataset.manifest,app.dataset.base); }
- catch(error) { const notice=app.querySelector('.dxgym-notice');notice.hidden=false;notice.textContent='Live gym data could not load. The last published overview and review links remain available. ';const retry=document.createElement('button');retry.type='button';retry.className='dxgym-button';retry.textContent='Try again';retry.addEventListener('click',()=>location.reload());notice.append(retry);return; }
+ try {
+  if(!clientURL || !manifestURL)throw new Error('Gym dataset configuration unavailable');
+  const module=await import(/* webpackIgnore: true */ clientURL);
+  gymClient=await module.createGymClient(manifestURL,app.dataset.base);
+ } catch(error) {
+  const notice=app.querySelector('.dxgym-notice');app.classList.add('has-gym-notice');notice.classList.add('is-data-error');notice.hidden=false;
+  const text=document.createElement('span');text.textContent='Gym details are temporarily unavailable. The published overview and individual reviews are still available.';
+  const retry=document.createElement('button');retry.type='button';retry.className='dxgym-button';retry.textContent='Try again';retry.addEventListener('click',()=>location.reload());notice.replaceChildren(text,retry);
+  app.dataset.dataStatus='unavailable';console.warn('[Gym League] Static data could not initialise:',error);
+  return;
+ }
  const gymLocation=()=>gymClient.canonical(location.href);
  app.dataset.dataVersion=gymClient.envelope.version;
  const freshness=document.createElement('p');freshness.className='dxgym-data-freshness';freshness.setAttribute('role','status');freshness.textContent=(gymClient.envelope.stale?'Offline copy · ':'Published data · ')+new Date(gymClient.envelope.generatedAt).toLocaleString('en-GB');app.querySelector('.dxgym-workspace').append(freshness);
@@ -1198,7 +1212,7 @@ function initEditorialRefinements() {
 		}
 	}
 	function showNotice(message, type = '') {
-		notice.textContent = ''; notice.hidden = !message; notice.classList.toggle('is-comparison-full', type === 'comparison');
+		notice.textContent = ''; notice.hidden = !message; app.classList.toggle('has-gym-notice',!!message&&type!=='comparison'); notice.classList.toggle('is-comparison-full', type === 'comparison');
 		if (!message) return;
 		const text = document.createElement('span'); text.textContent = message; notice.append(text);
 		if (type === 'comparison') {
@@ -1464,7 +1478,18 @@ function initEditorialRefinements() {
 		} finally { if (ownNavigation === requestId) { moreBusy = false; next.removeAttribute('aria-disabled'); list.removeAttribute('aria-busy'); } }
 	}
  let leafletPromise;
- function ensureGymLeaflet(){if(window.L)return Promise.resolve(window.L);if(!leafletPromise)leafletPromise=new Promise((resolve,reject)=>{const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(css);const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';const timer=setTimeout(()=>reject(new Error('Map library unavailable')),8000);script.onload=()=>{clearTimeout(timer);window.L?resolve(window.L):reject(new Error('Map library unavailable'));};script.onerror=()=>{clearTimeout(timer);reject(new Error('Map library unavailable'));};document.head.append(script);});return leafletPromise;}
+ function ensureGymLeaflet(){
+  if(window.L)return Promise.resolve(window.L);
+  if(!leafletPromise)leafletPromise=new Promise((resolve,reject)=>{
+   const base=new URL('./vendor/leaflet/',clientURL);
+   const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('leaflet.css',base).href;document.head.append(css);
+   const script=document.createElement('script');script.src=new URL('leaflet.js',base).href;
+   const fail=()=>{clearTimeout(timer);script.remove();css.remove();leafletPromise=null;reject(new Error('Map library unavailable'));};
+   const timer=setTimeout(fail,8000);script.onload=()=>{if(!window.L){fail();return;}clearTimeout(timer);resolve(window.L);};script.onerror=fail;document.head.append(script);
+  });
+  return leafletPromise;
+ }
+
  let mapObserver;
  function initialiseMaps() {
 		mapObserver?.disconnect(); maps.forEach(map => map.remove()); maps = [];
@@ -1473,7 +1498,7 @@ function initEditorialRefinements() {
 			try { records = JSON.parse(element.querySelector('.dxgym-markers').textContent); } catch { return; }
 			const message = element.querySelector('.dxgym-map-message');
 			if (!records.length) return;
-            const build=async()=>{try{await ensureGymLeaflet();}catch(_){message.textContent='The map could not load. All gym locations remain available in the list.';return;}if(!element.isConnected)return;
+            const build=async()=>{try{await ensureGymLeaflet();if(!element.isConnected)return;
 
 			message.hidden = true;
 			const map = L.map(element, { scrollWheelZoom: false, zoomControl: true }).setView([records[0].lat, records[0].lng], 11);
@@ -1483,11 +1508,14 @@ function initEditorialRefinements() {
 				attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>', maxZoom: 19,
 			}).addTo(map);
 			let tileFailures = 0;
-			tiles.on('tileload', () => { tileFailures = 0; message.hidden = true; });
+   const tileWarning=()=>{dxMapLoading(element,false);message.textContent='Map tiles are unavailable. All gym details remain available in the list.';message.classList.add('is-map-warning');message.hidden=false;};
+   let tileTimer=setTimeout(tileWarning,8000);
+   tiles.on('loading',()=>{clearTimeout(tileTimer);tileTimer=setTimeout(tileWarning,8000);});
+   tiles.on('load remove',()=>{clearTimeout(tileTimer);dxMapLoading(element,false);});
+   tiles.on('tileload', () => { clearTimeout(tileTimer);dxMapLoading(element,false);tileFailures = 0; message.hidden = true; });
 			tiles.on('tileerror', () => {
 				if (++tileFailures < 3) return;
-				message.textContent = 'Map tiles are unavailable. All gym details remain available in the list.';
-				message.classList.add('is-map-warning'); message.hidden = false;
+                clearTimeout(tileTimer);tileWarning();
 			});
 			const bounds = [];
 			records.forEach(gym => {
@@ -1515,6 +1543,8 @@ function initEditorialRefinements() {
 				bounds.push([gym.lat, gym.lng]);
 			});
 			if (bounds.length > 1) map.fitBounds(bounds, { padding: [26, 26], maxZoom: 13 });
+            requestAnimationFrame(()=>{if(element.isConnected)map.invalidateSize();});
+            }catch(error){message.hidden=false;message.textContent='The map could not load. All gym locations remain available in the list.';console.warn('[Gym League] Map initialisation failed:',error);}
             };
             if('IntersectionObserver' in window){mapObserver=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){mapObserver.unobserve(element);build();}},{rootMargin:'200px'});mapObserver.observe(element);}else build();
 		});
