@@ -426,12 +426,14 @@ function dxgym_view($data,$state) {
 	$titles=['overview'=>'The Gym League.','league'=>'League Table.','explorer'=>'Explore Gyms.','compare'=>'Compare Gyms.','finder'=>'Find Your Gym.','map'=>'Gym Locations.','reviews'=>'Every Visit, Reviewed.','insights'=>'Beyond the Score.'];
 	$descriptions=['overview'=>'Every gym. Every visit. Ranked.','league'=>'All reviewed gyms, ranked by their latest assessed visit.','explorer'=>'Find your next place to train, recharge or try something different.','compare'=>'One shared scoring system. Up to three gyms, side by side.','finder'=>'Your priorities. Your next place to train.','map'=>'A personal map of gyms I’ve actually visited.','reviews'=>'The notes, photographs and experiences behind the numbers.','insights'=>'Patterns from the visits recorded in this league.'];
 	ob_start(); ?>
+	<?php if ($view !== 'finder'): ?>
 	<header class="dxgym-hero <?php echo $view==='overview'?'dxgym-hero--overview':''; ?>">
 	<?php if($hero_photos): ?><div class="dxgym-hero-slideshow" data-gym-slideshow aria-hidden="true"><div class="dxgym-hero-slide is-active" style="background-image:url('<?php echo esc_url($hero_photos[0]['image']); ?>')"></div><div class="dxgym-hero-slide"></div><script type="application/json" class="dxgym-slideshow-data"><?php echo wp_json_encode($hero_photos,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?></script></div><?php endif; ?>
 	<p class="dxgym-eyebrow">DXNDRE / Fitness</p><h1 id="dxgym-heading" tabindex="-1"><?php echo esc_html($titles[$view]); ?></h1><p><?php echo esc_html($descriptions[$view]); ?></p>
 	<?php if($view==='overview'): ?><span class="dxgym-hero-caption">Different gyms.<br>Same commitment.</span><?php endif; ?>
 	<?php if(count($hero_photos)>1): ?><div class="dxgym-slideshow-controls"><button class="dxgym-slideshow-toggle" type="button" data-gym-slide-toggle aria-pressed="false" hidden><span>Pause Slideshow</span><span class="dxgym-pause-icon" aria-hidden="true"><?php echo dxgym_icon('pause'); ?></span><span class="dxgym-play-icon" aria-hidden="true" hidden><?php echo dxgym_icon('play'); ?></span></button><a class="dxgym-slideshow-credit" data-gym-slide-credit href="<?php echo esc_url($hero_photos[0]['url']); ?>">Inside <?php echo esc_html($hero_photos[0]['name']); ?> ↗</a></div><?php endif; ?>
 	</header>
+	<?php endif; ?>
 	<?php if($view==='overview'):
 		$scored=array_values(array_filter($gyms,static function($g){return is_numeric($g['overall']);}));$average=$scored?array_sum(array_column($scored,'overall'))/count($scored):null;
 		?>
@@ -517,7 +519,7 @@ function dxgym_view($data,$state) {
 		<div class="dxgym-compare-toolbar"><p><?php echo count($selected); ?> of 3 gyms selected</p><div class="dxgym-comparison-actions"><button class="dxgym-button dxgym-share-comparison" type="button" data-gym-share <?php disabled(!$selected); ?>><?php echo dxgym_icon('share'); ?> Share Comparison</button><a class="dxgym-button dxgym-clear-comparison" data-gym-nav href="<?php echo esc_url(dxgym_url(['view'=>'compare','compare'=>''])); ?>"><?php echo dxgym_icon('close'); ?> Clear Comparison</a></div></div>
 		<?php if($selected): ?><div class="dxgym-comparison" style="--compare-count:<?php echo count($selected); ?>"><?php foreach($selected as$gym): ?><article class="dxgym-panel dxgym-compare-card" data-gym-record="<?php echo esc_attr($gym['id']); ?>"><a class="dxgym-compare-visual" href="<?php echo esc_url($gym['url']); ?>"><?php echo dxgym_image($gym); ?><div class="dxgym-compare-visual__caption"><h2><?php echo esc_html($gym['name']); ?></h2><p><?php echo esc_html($gym['location']); ?></p><?php echo dxgym_score($gym['overall'],true); ?></div></a><?php echo dxgym_compare_link($gym,$state); ?><label class="dxgym-replace"><span>Replace gym</span><select data-compare-replace="<?php echo esc_attr($gym['id']); ?>" aria-label="Replace <?php echo esc_attr($gym['name']); ?>"><?php foreach($gyms as$option):if(in_array($option['id'],$state['compare'],true)&&$option['id']!==$gym['id'])continue; ?><option value="<?php echo esc_attr($option['id']); ?>" <?php selected($gym['id'],$option['id']); ?>><?php echo esc_html($option['name']); ?></option><?php endforeach; ?></select></label><dl class="dxgym-compare-scores"><?php foreach(dxgym_categories()as$key=>$category):$numbers=array_filter(array_column(array_column($selected,'scores'),$key),'is_numeric');$value=$gym['scores'][$key];$best=is_numeric($value)&&$numbers&&$value===max($numbers); ?><div<?php echo $best?' class="is-category-best"':''; ?>><dt><?php echo esc_html($category[0]); ?><?php if($best&&count($selected)>1): ?><span class="screen-reader-text"> — joint or highest selected score</span><?php endif; ?></dt><dd><?php echo dxgym_score($value); ?><span class="dxgym-bar" aria-hidden="true"><i data-gym-score-key="<?php echo esc_attr('compare-'.$gym['id'].'-'.$key); ?>" style="width:<?php echo is_numeric($value)?esc_attr($value*10):'0'; ?>%;--score-color:<?php echo esc_attr(dxgym_band(is_numeric($value)?$value*10:null)['color']); ?>"></i></span></dd></div><?php endforeach; ?></dl><?php echo dxgym_amenities($gym); ?><a class="dxgym-button" href="<?php echo esc_url($gym['url']); ?>">View Full Review <?php echo dxgym_icon('arrow'); ?></a></article><?php endforeach; ?></div><?php else: ?><div class="dxgym-empty"><h2>Start With a Gym You Know.</h2><p>Search below, then add up to three gyms to see their recorded scores together.</p></div><?php endif; ?>
 		<section class="dxgym-panel"><h2><?php echo count($selected)===3?'Change Your Line-up.':'Add a Gym to Compare.'; ?></h2><form class="dxgym-compare-search" method="get" action="<?php echo esc_url(dxgym_url()); ?>" data-gym-filters><input type="hidden" name="view" value="compare"><input type="hidden" name="sort" value="<?php echo esc_attr($state['sort']); ?>"><input type="hidden" name="compare" value="<?php echo esc_attr(implode(',',$state['compare'])); ?>"><label class="dxgym-search"><?php echo dxgym_icon('explorer'); ?><span class="screen-reader-text">Find a gym to compare</span><input name="q" type="search" value="<?php echo esc_attr($state['q']); ?>" placeholder="Search gym, chain or location…"></label><button class="dxgym-button">Find gyms</button></form><div class="dxgym-results-heading"><?php echo dxgym_listing_summary($compare_total,$state); ?><p class="dxgym-results-count" role="status"><?php echo $compare_total?esc_html('Showing '.(($state['page']-1)*$compare_size+1).'–'.min($compare_total,$state['page']*$compare_size).' of '.$compare_total.' gyms'):'No matching gyms'; ?></p></div><div class="dxgym-compare-options"><?php foreach(array_slice($filtered,($state['page']-1)*$compare_size,$compare_size)as$gym): ?><div><a href="<?php echo esc_url($gym['url']); ?>"><?php echo esc_html($gym['name']); ?></a><?php echo dxgym_score($gym['overall'],true); echo dxgym_compare_link($gym,$state); ?></div><?php endforeach; ?></div><?php if(!$filtered)echo dxgym_empty(); echo dxgym_incremental($compare_total,$state,$compare_size); echo dxgym_pagination($compare_total,$state,$compare_size); ?><p class="dxgym-muted">Category values are out of 10. Overall scores are weighted percentages. Missing ratings remain unassessed.</p></section>
-	<?php elseif($view==='finder'): dxgym_finder($gyms); ?>
+	<?php elseif($view==='finder'): dxgym_finder($gyms, $hero_photos); ?>
 	<?php elseif($view==='insights'):
 		$scored=array_values(array_filter($gyms,static function($g){return is_numeric($g['overall']);}));$chains=[];$examples=[];$distribution=['85–100%'=>0,'71–84.9%'=>0,'57–70.9%'=>0,'43–56.9%'=>0,'Below 43%'=>0];
 		foreach($gyms as$gym){$key=$gym['chain']?:'Other / unspecified';$chains[$key][]=$gym['overall'];if(!is_numeric($gym['overall']))continue;$score=$gym['overall'];$bucket=$score>=85?'85–100%':($score>=71?'71–84.9%':($score>=57?'57–70.9%':($score>=43?'43–56.9%':'Below 43%')));$distribution[$bucket]++;if (count($examples[$bucket] ?? []) < 3) $examples[$bucket][] = $gym['name'];}
@@ -564,48 +566,90 @@ function dxgym_hours($gym) {
  $hours['google'] = 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($gym['name'].' '.$gym['location'].' opening hours');
  return $hours;
 }
-function dxgym_finder($gyms) {
- $open = [];
- foreach ($gyms as $gym) $open[] = array_intersect_key($gym,array_flip(['name','location','scores','overall','url','image','padel'])) + ['hours'=>dxgym_hours($gym)];
+function dxgym_finder_icon($key) {
+	$paths = [
+		'gym'=>'<path d="M6 8v8m12-8v8M3 9v6m18-6v6M6 12h12M9 7v10m6-10v10"/>',
+		'swim'=>'<path d="M2 18q3-3 5 0t5 0 5 0 5 0M2 22q3-3 5 0t5 0 5 0 5 0M7 13l4-5 5 5M11 8l-4-3"/><circle cx="16" cy="5" r="2"/>',
+		'spa'=>'<path d="M12 21c-8 0-10-7-10-10 5 0 8 2 10 6 2-4 5-6 10-6 0 3-2 10-10 10Zm0-4C7 12 9 5 12 2c3 3 5 10 0 15Z"/>',
+		'cafe'=>'<path d="M4 9h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Zm13 1h2a3 3 0 0 1 0 6h-2M7 2v4m5-4v4"/>',
+		'parking'=>'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
+		'padel'=>'<ellipse cx="14" cy="8" rx="6" ry="7" transform="rotate(35 14 8)"/><path d="m10 13-7 8-2-2 7-8m4-6h.1m4 0h.1m-4 4h.1m4 0h.1"/>',
+	];
+	return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($paths[$key] ?? '').'</svg>';
+}
+
+function dxgym_finder($gyms, $photos = []) {
+	$open = [];
+	foreach ($gyms as $gym) {
+		$open[] = array_intersect_key($gym, array_flip(['name','location','scores','overall','url','image','padel'])) + ['hours'=>dxgym_hours($gym)];
+	}
+	// Use an existing club photograph; the illustration does not change the finder defaults.
+	foreach ($photos as $index => $photo) {
+		if (stripos($photo['name'], 'Harlow') !== false) {
+			array_unshift($photos, array_splice($photos, $index, 1)[0]);
+			break;
+		}
+	}
+	$initial = $photos[0] ?? null;
 	?>
-	<section class="dxgym-panel dxgym-finder" aria-labelledby="dxgym-finder-title" data-gym-finder data-placeholder="<?php echo esc_url(get_theme_file_uri('assets/img/gym-placeholder.svg')); ?>" data-gyms="<?php echo esc_attr(wp_json_encode($open)); ?>">
-		<h2 id="dxgym-finder-title">Which gym should I go to?</h2>
-		<p>Find a reviewed gym that matches your priorities. Matches are ranked by your amenity priorities, with opening information shown separately. Hours and facility access can change on holidays.</p>
-		<noscript><p>Enable JavaScript to use the gym finder.</p></noscript>
-		<form hidden>
-			<fieldset>
-				<legend>1. Which facilities are essential?</legend>
-				<div class="dxgym-finder-options">
-					<?php foreach (array_merge(dxgym_categories(), ['padel'=>['Padel']]) as $key => $category) : if ($key === 'clean') continue; ?>
-						<label><input type="checkbox" name="essential" value="<?php echo esc_attr($key); ?>"> <?php echo esc_html($key === 'cafe' ? 'Café / Workspace' : $category[0]); ?></label>
+	<section class="dxgym-hero dxgym-hero--finder" data-finder-scene aria-labelledby="dxgym-heading">
+		<?php if ($initial): ?>
+			<div class="dxgym-hero-slideshow" data-gym-slideshow aria-hidden="true">
+				<div class="dxgym-hero-slide is-active" style="background-image:url('<?php echo esc_url($initial['image']); ?>')"></div>
+				<div class="dxgym-hero-slide"></div>
+				<script type="application/json" class="dxgym-slideshow-data"><?php echo wp_json_encode($photos, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT); ?></script>
+			</div>
+		<?php endif; ?>
+		<div class="dxgym-finder-layout">
+			<p class="dxgym-eyebrow">DXNDRE / Fitness</p>
+			<h1 id="dxgym-heading" tabindex="-1">Find Your Gym.</h1>
+			<p class="dxgym-finder-tagline">Your priorities. Your next place to train.</p>
+			<section class="dxgym-finder dxgym-finder--immersive" aria-labelledby="dxgym-finder-title" data-gym-finder data-placeholder="<?php echo esc_url(get_theme_file_uri('assets/img/gym-placeholder.svg')); ?>" data-gyms="<?php echo esc_attr(wp_json_encode($open)); ?>">
+				<ol class="dxgym-finder-progress" aria-label="Finder progress" data-finder-progress>
+					<?php foreach (['Facilities','Priorities','Matches'] as $index => $label): ?>
+						<li<?php echo $index === 0 ? ' aria-current="step"' : ''; ?>><span aria-hidden="true"></span><?php echo esc_html($label); ?></li>
 					<?php endforeach; ?>
-				</div>
-				<button class="dxgym-button" type="button" data-finder-next>Continue</button>
-			</fieldset>
-			<fieldset hidden>
-				<legend>2. How much does each amenity matter?</legend><p>Very important amenities must have an assessed rating to qualify. Every other selected priority contributes to your match score.</p>
-				<div data-finder-priorities class="dxgym-finder-options">
-					<?php foreach (dxgym_categories() as $key => $category) : ?>
-						<label data-amenity="<?php echo esc_attr($key); ?>"><?php echo esc_html($key === 'cafe' ? 'Café / Workspace' : $category[0]); ?>
-							<select name="<?php echo esc_attr($key); ?>">
-								<option value="0">Doesn’t matter</option>
-								<option value="1" selected>Somewhat important</option>
-								<option value="3">Very important</option>
-							</select>
-						</label>
-					<?php endforeach; ?>
-				</div>
-				<div data-finder-padel hidden><label data-amenity="padel">Padel <span>Required court availability · not numerically rated</span></label></div>
-				<button class="dxgym-button" type="button" data-finder-back>Back</button>
-				<button class="dxgym-button" type="submit">Find matching gyms</button>
-			</fieldset>
-			<fieldset hidden>
-				<legend>3. Your matches</legend>
-				<div data-finder-results aria-live="polite"></div>
-				<button class="dxgym-button" type="button" data-finder-back>Edit priorities</button>
-			</fieldset>
-		</form>
+				</ol>
+				<p class="dxgym-finder-summary" data-finder-summary hidden></p>
+				<p class="visually-hidden" data-finder-announcement role="status" aria-live="polite" aria-atomic="true"></p>
+				<noscript><p>Enable JavaScript to choose facilities and find matching gyms. The reviewed gyms and opening-hours reference remain available below.</p></noscript>
+				<form hidden>
+					<fieldset>
+						<legend id="dxgym-finder-title">Which facilities are essential?</legend>
+						<div class="dxgym-finder-options dxgym-facility-tiles">
+							<?php foreach (array_merge(dxgym_categories(), ['padel'=>['Padel']]) as $key => $category): if ($key === 'clean') continue; ?>
+								<label><input type="checkbox" name="essential" value="<?php echo esc_attr($key); ?>"><?php echo dxgym_finder_icon($key); ?><span><?php echo esc_html($key === 'cafe' ? 'Café / Workspace' : $category[0]); ?></span></label>
+							<?php endforeach; ?>
+						</div>
+						<button class="dxgym-button dxgym-finder-continue" type="button" data-finder-next>Continue <span aria-hidden="true">→</span></button>
+					</fieldset>
+					<fieldset hidden>
+						<legend>How much does each amenity matter?</legend>
+						<p>Very important amenities need an assessed rating. Every other selected priority contributes to your match score.</p>
+						<div data-finder-priorities class="dxgym-finder-options">
+							<?php foreach (dxgym_categories() as $key => $category): ?>
+								<label data-amenity="<?php echo esc_attr($key); ?>"><?php echo esc_html($key === 'cafe' ? 'Café / Workspace' : $category[0]); ?>
+									<select name="<?php echo esc_attr($key); ?>"><option value="0">Not Important</option><option value="1" selected>Somewhat important</option><option value="3">Very important</option></select>
+								</label>
+							<?php endforeach; ?>
+						</div>
+						<div data-finder-padel hidden><label data-amenity="padel">Padel <span>Required court availability · not numerically rated</span></label></div>
+						<div class="dxgym-finder-actions"><button class="dxgym-button" type="button" data-finder-back>Back</button><button class="dxgym-button dxgym-finder-continue" type="submit">Find matching gyms <span aria-hidden="true">→</span></button></div>
+					</fieldset>
+					<fieldset hidden>
+						<legend>Your matches</legend>
+						<div data-finder-results aria-live="polite" aria-atomic="false"></div>
+						<button class="dxgym-button" type="button" data-finder-back>Edit priorities</button>
+					</fieldset>
+				</form>
+			</section>
+		</div>
+		<div class="dxgym-slideshow-controls">
+			<?php if (count($photos) > 1): ?><button class="dxgym-slideshow-toggle" type="button" data-gym-slide-toggle aria-pressed="false" hidden><span>Pause Slideshow</span><span class="dxgym-pause-icon" aria-hidden="true"><?php echo dxgym_icon('pause'); ?></span><span class="dxgym-play-icon" aria-hidden="true" hidden><?php echo dxgym_icon('play'); ?></span></button><?php endif; ?>
+			<?php if ($initial): ?><a class="dxgym-slideshow-credit" data-gym-slide-credit href="<?php echo esc_url($initial['url']); ?>">Inside <?php echo esc_html($initial['name']); ?> ↗</a><?php endif; ?>
+		</div>
 	</section>
- <details class="dxgym-panel dxgym-hours-reference"><summary>Opening-hours reference</summary><p>Operator and directory sources checked 19 November 2026 where recorded. Exact schedules are not yet verified for every branch. Google links open a branch lookup, not a verified hours record.</p><div class="dxgym-hours-scroll"><table><thead><tr><th>Gym</th><th>Regular opening</th><th>Reference</th></tr></thead><tbody><?php foreach ($gyms as $gym): $hours=dxgym_hours($gym); ?><tr><th scope="row"><?php echo esc_html($gym['name']); ?></th><td><?php echo esc_html($hours['label']); ?></td><td><?php if($hours['source']): ?><a target="_blank" rel="noopener" href="<?php echo esc_url($hours['source']); ?>">Operator</a> · <?php endif; ?><a target="_blank" rel="noopener" href="<?php echo esc_url($hours['google']); ?>">Google Maps</a></td></tr><?php endforeach; ?></tbody></table></div></details>
+	<section class="dxgym-finder-more dxgym-panel" data-finder-more hidden aria-labelledby="dxgym-more-matches-title"><h2 id="dxgym-more-matches-title">More places to train.</h2><div data-finder-more-results aria-live="polite"></div></section>
+ <details class="dxgym-panel dxgym-hours-reference"><summary>Opening-hours reference</summary><p>Club locations checked against the official David Lloyd club pages on 2 December 2026. Opening-hours sources checked 19 November 2026 where recorded. Exact schedules are not yet verified for every branch. Google links open a branch lookup, not a verified hours record.</p><div class="dxgym-hours-scroll"><table><thead><tr><th>Gym</th><th>Regular opening</th><th>Reference</th></tr></thead><tbody><?php foreach ($gyms as $gym): $hours=dxgym_hours($gym); ?><tr><th scope="row"><?php echo esc_html($gym['name']); ?><?php if (!empty($hours['address'])): ?><small class="dxgym-club-address"><?php echo esc_html($hours['address']); ?></small><?php endif; ?></th><td><?php echo esc_html($hours['label']); ?></td><td><?php if($hours['source']): ?><a target="_blank" rel="noopener" href="<?php echo esc_url($hours['source']); ?>">Operator</a> · <?php endif; ?><a target="_blank" rel="noopener" href="<?php echo esc_url($hours['google']); ?>">Google Maps</a></td></tr><?php endforeach; ?></tbody></table></div></details>
 	<?php
 }

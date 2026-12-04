@@ -56,3 +56,10 @@ body.proposal.is-light {
 		transition: border-color 160ms ease;
 	}
 }
+
+// View headings receive programmatic focus to announce navigation, not as controls.
+// Keep that focus and the heading semantics without drawing a control-style ring.
+body:is(.dxgym-page, .dxbus-page, .dxcp-page)
+ h1[tabindex="-1"]:not([role]):not([contenteditable="true"]):is(:focus, :focus-visible) {
+	outline: none !important;
+}

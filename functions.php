@@ -2676,3 +2676,7 @@ add_filter( 'the_content', function ( $content ) {
 }, 25 );
 
 require_once get_template_directory() . '/inc/journey-engine.php';
+
+require_once get_theme_file_path("inc/contact-protection.php");
+
+require_once get_theme_file_path("inc/gallery-loading.php");

@@ -1379,6 +1379,29 @@ function initEditorialRefinements() {
 		const credit = content.querySelector('[data-gym-slide-credit]'); if (credit) { credit.textContent = `Inside ${photos[index].name} ↗`; credit.href = photos[index].url; }
 		updateSlideshowControl(); scheduleSlideshow();
 	}
+	app.addEventListener('dxgym:finder-result', event => {
+		const scene = content.querySelector('[data-finder-scene]');
+		if (!scene || !heroState) return;
+		clearTimeout(heroTimer); scene.dataset.finderFeatured = 'true';
+		const gym = event.detail.gym;
+		const source = gym.image || scene.querySelector('[data-gym-finder]').dataset.placeholder;
+		heroState.layers[heroState.active].style.backgroundImage = `url("${source.replace(/["\\]/g, '\\$&')}")`;
+		const credit = scene.querySelector('[data-gym-slide-credit]');
+		if (credit) { credit.textContent = `${gym.image ? 'Inside' : 'Read about'} ${gym.name} ↗`; credit.href = gym.url; }
+		updateSlideshowControl(); scheduleSlideshow();
+	});
+	app.addEventListener('dxgym:finder-step', event => {
+		const scene = content.querySelector('[data-finder-scene]');
+		if (!scene) return;
+		if (event.detail.step !== 2 && scene.dataset.finderFeatured === 'true' && heroState) {
+			delete scene.dataset.finderFeatured;
+			const photo = heroState.photos[heroState.index];
+			heroState.layers[heroState.active].style.backgroundImage = `url("${photo.image.replace(/["\\]/g, '\\$&')}")`;
+			const credit = scene.querySelector('[data-gym-slide-credit]');
+			if (credit) { credit.textContent = `Inside ${photo.name} ↗`; credit.href = photo.url; }
+		}
+		updateSlideshowControl(); scheduleSlideshow();
+	});
 	function updateSlideshowControl() {
 		const button = content.querySelector('[data-gym-slide-toggle]'); if (!button) return; button.hidden = false;
 		const paused = reduce || slideshowPaused;
@@ -1589,9 +1612,13 @@ function initEditorialRefinements() {
 			if (historyMode === 'push') history.pushState({}, '', result.url);
 			if (historyMode === 'replace') history.replaceState({}, '', result.url);
 			syncNavigation(canonicalURL(result.url)); initialiseMaps(); initialiseListings(); initialiseSlideshow(); initialiseSummary(previousSummary); initialiseStatPreviews(); initialiseDonuts(); announceDashboardRender(); closeDrawer();
+			// Position the new pane before its entrance; focus follows the completed motion.
+			if (scrollToTop) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+			app.classList.remove('is-loading');
 			const hero = content.querySelector('.dxgym-hero');
-			if (!reduce && oldHeroHeight && hero?.animate) hero.animate([{ minHeight: `${oldHeroHeight}px` }, { minHeight: `${hero.getBoundingClientRect().height}px` }], { duration: 550, easing: 'cubic-bezier(.2,.7,.2,1)' });
-			if (!reduce && content.animate) content.animate([{ opacity: 0.65, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 230, easing: 'ease-out' });
+			const paneAnimations = [];
+			if (!reduce && oldHeroHeight && hero?.animate) paneAnimations.push(hero.animate([{ minHeight: `${oldHeroHeight}px` }, { minHeight: `${hero.getBoundingClientRect().height}px` }], { duration: 550, easing: 'cubic-bezier(.2,.7,.2,1)' }));
+			if (!reduce && content.animate) paneAnimations.push(content.animate([{ opacity: 0.65, transform: 'translateY(5px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 230, easing: 'ease-out' }));
 			if (focusedSummaryControl) {
 				content.querySelector(focusedSummaryControl)?.focus({ preventScroll: true });
 			} else if (focusName) {
@@ -1599,11 +1626,17 @@ function initEditorialRefinements() {
 				const target = targetForm?.elements.namedItem(focusName);
 				if (target) { target.focus({ preventScroll: true }); if (selection && target.setSelectionRange) target.setSelectionRange(...selection); }
 			} else if (focus) {
-				content.querySelector('h1')?.focus({ preventScroll: true });
-			}
-			// A new workspace starts at its own heading; its entrance already supplies motion.
-			// Instant positioning also avoids CSS smooth-scroll keeping the next view offscreen.
-			if (scrollToTop) window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+                const heading = content.querySelector('h1');
+                const focusOrigin = document.activeElement;
+                // Announce the new pane only after its entrance, never from a stale navigation.
+                await Promise.allSettled(paneAnimations.map(animation => animation.finished));
+                if (ownId !== requestId) return;
+                loading.hidden = true; content.removeAttribute('aria-busy'); app.classList.remove('is-loading');
+                await new Promise(resolve => requestAnimationFrame(resolve));
+                if (ownId !== requestId || !heading?.isConnected) return;
+                // A keyboard user may already have moved into a control during the transition.
+                if (document.activeElement === focusOrigin || document.activeElement === document.body) heading.focus({ preventScroll: true });
+            }
 		} catch (error) {
 			if (error.name !== 'AbortError' && ownId === requestId) {
 				restorePagination();
@@ -1678,7 +1711,7 @@ function initEditorialRefinements() {
 		const slideToggle = event.target.closest('[data-gym-slide-toggle]');
 		if (slideToggle) {
 			if (reduce) advanceSlideshow(true);
-			else { slideshowPaused = !slideshowPaused; try { localStorage.setItem('dxgym_slideshow_paused', String(slideshowPaused)); } catch {} updateSlideshowControl(); scheduleSlideshow(); }
+			else { slideshowPaused = !(slideshowPaused); const scene=content.querySelector('[data-finder-scene]'); if(scene)delete scene.dataset.finderInteracting; try { localStorage.setItem('dxgym_slideshow_paused', String(slideshowPaused)); } catch {} updateSlideshowControl(); scheduleSlideshow(); }
 			return;
 		}
 		const scoreBand = event.target.closest('[data-score-band]');
@@ -9003,6 +9036,7 @@ function dxBusRouteDisplay(name, type, allDay, date = new Date()) {
 }
 
 function dxBusPaintRouteTile(tile, display) {
+	tile.dataset.routeTileType = display.type;
 	if (tile.textContent === display.name && tile.firstElementChild?.classList.contains('dxbus-route-glyphs') &&
 		Boolean(tile.querySelector('sup')) === Boolean(display.prefix)) return;
 	const glyphs = document.createElement('span');
@@ -10791,7 +10825,7 @@ window.dxInitBusGallery = (root) => {
 		});
 		if (former && ["arrivals", "line"].includes(tab)) activateTab("overview");
 	}
-	let pinnedMap, pinnedLayer, pinnedTimer, pinnedLegend, pinnedBounds = [];
+	let pinnedMap, pinnedLayer, pinnedTimer, pinnedLegend, pinnedRouteTiles, pinnedBounds = [];
 	const fitPinnedRoutes = () => {
 		if (!pinnedMap || !pinnedBounds.length) return;
 		const host = pinnedMap.getContainer(), legend = pinnedLegend?.getContainer();
@@ -10855,7 +10889,7 @@ window.dxInitBusGallery = (root) => {
 				const content=text('div','','dxbus-stop-tooltip-content');content.append(text('strong',stop.name));
 				if(shared)content.append(text('small','Shared stop','dxbus-stop-tooltip-shared'));
 				const tiles=text('div','','dxbus-stop-route-tiles');
-				routes.sort().forEach(route=>{const tile=text('a',route,'dx-route-badge');tile.dataset.routeTile=route;const target=new URL(encodeURIComponent(route.toLowerCase())+'/',DXB.dashboardBase || new URL('/buses/routes/',location.origin));target.searchParams.set('view','tracking');target.searchParams.set('stop',stop.id);target.searchParams.set('direction',stop.directions?.[route] || 'inbound');tile.href=target.href;tile.setAttribute('aria-label',`Live Tracking: ${route} at ${stop.name}`);dxBusPaintDirectoryTile(tile,route);tiles.append(tile);});
+				routes.sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(route=>{const tile=text('a',route,'dx-route-badge');tile.dataset.routeTile=route;const target=new URL(encodeURIComponent(route.toLowerCase())+'/',DXB.dashboardBase || new URL('/buses/routes/',location.origin));target.searchParams.set('view','tracking');target.searchParams.set('stop',stop.id);target.searchParams.set('direction',stop.directions?.[route] || 'inbound');tile.href=target.href;tile.setAttribute('aria-label',`Live Tracking: ${route} at ${stop.name}`);dxBusPaintDirectoryTile(tile,route);if(/^N/i.test(route))tile.style.setProperty('--route-night-color',nightBlue(route));tiles.append(tile);});
 				content.append(tiles);return content;
 			};
 			marker.bindPopup(stopContent(),{className:'dxbus-stop-popup'});marker.bindTooltip(stopContent(),{direction:'top',className:'dxbus-stop-tooltip',opacity:1});
@@ -10873,10 +10907,12 @@ window.dxInitBusGallery = (root) => {
 
 
  let pinnedRoutesMode=false;
- const plottedRoutes=new Set();try{JSON.parse(localStorage.getItem('dx.bus.pinned-routes.v1')||'[]').filter(r=>/^[A-Z0-9]{1,6}$/.test(r)).slice(0,8).forEach(r=>plottedRoutes.add(r));}catch(_){}
+ const plottedRoutes=new Set();try{JSON.parse(localStorage.getItem('dx.bus.pinned-routes.v1')||'[]').filter(r=>/^[A-Z0-9]{1,6}$/.test(r)).slice(0,12).forEach(r=>plottedRoutes.add(r));}catch(_){}
  const routeForm=$('[data-pinned-route-form]');
- const paintRoutePins=()=>{const list=$('[data-pinned-route-list]');if(!list)return;list.replaceChildren();plottedRoutes.forEach(route=>{const button=text('button',route+' ×','dxbus-button');button.type='button';button.setAttribute('aria-label','Remove route '+route);button.addEventListener('click',()=>{plottedRoutes.delete(route);try{localStorage.setItem('dx.bus.pinned-routes.v1',JSON.stringify([...plottedRoutes]));}catch(_){}paintRoutePins();pinnedMapRequest++;refreshPinnedMap();});list.append(button);});};
- routeForm?.addEventListener('submit',async event=>{event.preventDefault();const input=routeForm.querySelector('input');const route=input.value.trim().toUpperCase();if(!/^[A-Z0-9]{1,6}$/.test(route)){input.setCustomValidity('Enter a valid route number.');input.reportValidity();return;}input.setCustomValidity('');if(plottedRoutes.size>=8&&!plottedRoutes.has(route)){input.setCustomValidity('Plot up to eight routes at a time.');input.reportValidity();return;}const button=routeForm.querySelector('button');button.disabled=true;try{const data=await request('route/'+encodeURIComponent(route)+'?direction=inbound');if(!data.stops?.length)throw Error();plottedRoutes.add(route);try{localStorage.setItem('dx.bus.pinned-routes.v1',JSON.stringify([...plottedRoutes]));}catch(_){}input.value='';paintRoutePins();pinnedMapRequest++;refreshPinnedMap();}catch(_){input.setCustomValidity('Route unavailable. Check the number and try again.');input.reportValidity();}finally{button.disabled=false;}});
+ const routeOrder=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+ const nightBlue=route=>{const routes=[...new Set([...plottedRoutes,...pinnedRouteColors.keys(),route])].filter(r=>/^N/i.test(r)).sort(routeOrder);return ['#bce8ff','#66c7f4','#98b8ff','#4f9cdd','#a5d9ea','#7298f5','#81d5e8','#bac9ff','#53b5dc','#8aa8dc','#63d2ff','#99c8ed'][routes.indexOf(route)%12];};
+ const paintRoutePins=()=>{const list=$('[data-pinned-route-list]');if(!list)return;const quota=routeForm.querySelector('[data-route-quota]');if(quota){quota.textContent=plottedRoutes.size;routeForm.style.setProperty('--route-quota',plottedRoutes.size/12);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)quota.animate([{transform:'translateY(5px)',opacity:.4},{transform:'translateY(0)',opacity:1}],250);}list.replaceChildren();[...plottedRoutes].sort(routeOrder).forEach(route=>{const button=text('button',route+' ×','dxbus-button');button.type='button';button.setAttribute('aria-label','Remove route '+route);button.addEventListener('click',()=>{plottedRoutes.delete(route);try{localStorage.setItem('dx.bus.pinned-routes.v1',JSON.stringify([...plottedRoutes]));}catch(_){}paintRoutePins();pinnedMapRequest++;refreshPinnedMap();});list.append(button);});};
+ routeForm?.addEventListener('submit',async event=>{event.preventDefault();const input=routeForm.querySelector('input');const route=input.value.trim().toUpperCase();if(!/^[A-Z0-9]{1,6}$/.test(route)){input.setCustomValidity('Enter a valid route number.');input.reportValidity();return;}input.setCustomValidity('');if(plottedRoutes.size>=12&&!plottedRoutes.has(route)){input.setCustomValidity('Plot up to twelve routes at a time.');input.reportValidity();return;}const button=routeForm.querySelector('button[type=submit]');button.disabled=true;routeForm.setAttribute('aria-busy','true');button.textContent='Plotting…';try{const data=await request('route/'+encodeURIComponent(route)+'?direction=inbound');if(!data.stops?.length)throw Error();plottedRoutes.add(route);try{localStorage.setItem('dx.bus.pinned-routes.v1',JSON.stringify([...plottedRoutes]));}catch(_){}input.value='';paintRoutePins();pinnedMapRequest++;await refreshPinnedMap();}catch(_){input.setCustomValidity('Route unavailable. Check the number and try again.');input.reportValidity();}finally{button.disabled=false;button.textContent='Plot route →';routeForm.removeAttribute('aria-busy');}});
  routeForm?.querySelector('input')?.addEventListener('input',event=>event.target.setCustomValidity(''));paintRoutePins();
 	let pinnedMapRequest = 0;
 	const trackingParams = new URLSearchParams(location.search);
@@ -10935,22 +10971,24 @@ window.dxInitBusGallery = (root) => {
 			host.querySelector('defs[data-pinned-gradients]')?.remove();
 			const available = points.flatMap(point => point.value ? [point.value] : []);
 			const routes = new Map(), bounds = available.map(point => point.position);
+			pinnedRouteColors.clear();
 			const palette = ['#f0c66b','#61d7ec','#ed87bd','#98dc7b','#a7a0ff','#ff9369','#f2ec83','#76d7ba','#b6caff','#dcaaed','#decbac','#f58e94'];
 			available.map(point => point.bus.route.toUpperCase()).sort().forEach(route => {
-				if (!pinnedRouteColors.has(route)) pinnedRouteColors.set(route, /^N/i.test(route)?'#c6e8f5':palette[pinnedRouteColors.size % palette.length]);
+				if (!pinnedRouteColors.has(route)) pinnedRouteColors.set(route, /^N/i.test(route)?nightBlue(route):palette[pinnedRouteColors.size % palette.length]);
 			});
 			available.forEach(({bus,routeData}) => {
 				if (routeData) routes.set(`${bus.route.toUpperCase()}:${routeData.direction}`, {route:bus.route.toUpperCase(), destination:bus.destination || routeData.stops.at(-1)?.name || '', data:routeData});
 			});
-            plottedData.forEach(entry=>{routes.set(entry.route+':'+entry.data.direction,entry);if(!pinnedRouteColors.has(entry.route))pinnedRouteColors.set(entry.route,/^N/i.test(entry.route)?'#c6e8f5':palette[pinnedRouteColors.size%palette.length]);});
+            plottedData.forEach(entry=>{routes.set(entry.route+':'+entry.data.direction,entry);if(!pinnedRouteColors.has(entry.route))pinnedRouteColors.set(entry.route,/^N/i.test(entry.route)?nightBlue(entry.route):palette[pinnedRouteColors.size%palette.length]);});
+			for (const route of new Set([...available.map(point=>point.bus.route.toUpperCase()),...plottedData.map(entry=>entry.route)])) if(/^N/i.test(route))pinnedRouteColors.set(route,nightBlue(route));
 			let gradientIndex=0;
 			for (const {route,destination,data} of [...routes.values()].flatMap(entry=>busRoutePaths(entry.data).map(path=>({...entry,data:{...entry.data,paths:[path]}})))) {
-				const color = /^N/i.test(route) ? (data.direction==='outbound'?'#71b9db':'#c6e8f5') : pinnedRouteColors.get(route);
+				const color = /^N/i.test(route) ? pinnedTint(nightBlue(route),data.direction==='outbound'?-.18:.12) : pinnedRouteColors.get(route);
 				const points = busRoutePaths(data).sort((a,b)=>b.length-a.length)[0] || [];
 				bounds.push(...points);
 				if (points.length < 2) continue;
 				L.polyline(points, {color:'#071015',weight:8,opacity:.85,interactive:false}).addTo(pinnedLayer);
-				const line=L.polyline(points, {color,weight:4,opacity:.98,className:'dxbus-pinned-route-line'}).addTo(pinnedLayer).bindTooltip(`Route ${route} · Towards ${destination}`,{className:'dxbus-stop-tooltip',opacity:1});
+				const line=L.polyline(points, {color,weight:4,opacity:.98,className:'dxbus-pinned-route-line'}).addTo(pinnedLayer).bindTooltip((()=>{const content=text('div','','dxbus-route-tooltip-content');content.append(text('small','Route '+route),text('strong','Towards '+destination));return content;})(),{className:'dxbus-stop-tooltip dxbus-route-tooltip',opacity:1});
 				dxBusAnimateMapTooltip(line);
 				const path=line.getElement(),svg=path?.ownerSVGElement;let lineGradient;
 				if(svg){
@@ -10990,9 +11028,18 @@ window.dxInitBusGallery = (root) => {
 				pinnedLegend.onAdd = () => { const legend = L.DomUtil.create('div','dxbus-pinned-map-legend'); legend.setAttribute('aria-label','Pinned bus routes'); L.DomEvent.disableClickPropagation(legend); L.DomEvent.disableScrollPropagation(legend); return legend; };
 				pinnedLegend.addTo(pinnedMap);
 			}
+			if (!pinnedRouteTiles) {
+				pinnedRouteTiles=L.control({position:'topleft'});
+				pinnedRouteTiles.onAdd=()=>{const control=L.DomUtil.create('div','dxbus-tracked-route-tiles');control.setAttribute('aria-label','Routes tracked by pinned buses');L.DomEvent.disableClickPropagation(control);L.DomEvent.disableScrollPropagation(control);return control;};
+				pinnedRouteTiles.addTo(pinnedMap);
+			}
+			const tiles=pinnedRouteTiles.getContainer();tiles.replaceChildren();tiles.hidden=pinnedRoutesMode || trackingPhoto;
+			if(!tiles.hidden) for(const route of [...new Set([...routes.values()].map(entry=>entry.route))].sort(routeOrder)) {
+				const tile=text('span','','dx-route-badge');tile.dataset.routeTile=route;dxBusPaintDirectoryTile(tile,route);tile.style.setProperty('--route-night-color',pinnedRouteColors.get(route)||'#c6e8f5');tile.setAttribute('aria-label','Route '+route);tiles.append(tile);
+			}
 			const legend = pinnedLegend.getContainer(); legend.replaceChildren(); legend.hidden = !routes.size;
 			legend.append(text('strong','Pinned routes'));
-			for (const route of [...new Set([...routes.values()].map(entry=>entry.route))].sort()) {
+			for (const route of [...new Set([...routes.values()].map(entry=>entry.route))].sort(routeOrder)) {
 				const row = text('div','','dxbus-pinned-legend-route'); const swatch = text('span','','dxbus-pinned-legend-swatch'); swatch.style.background = `linear-gradient(120deg,${pinnedTint(pinnedRouteColors.get(route),-.25)},${pinnedTint(pinnedRouteColors.get(route),.28)},${pinnedRouteColors.get(route)})`; swatch.setAttribute('aria-hidden','true');
 				const labels = [...routes.values()].filter(entry=>entry.route===route).map(entry=>'→ '+entry.destination);
 				row.append(swatch,text('span',`Route ${route}` + (labels.length?' · '+labels.join(' / '):' · Direction unavailable'))); legend.append(row);
@@ -12051,7 +12098,9 @@ window.dxInitBusGallery = (root) => {
 				button.type = "button";
 				button.setAttribute("aria-label", `Open ${p.title}`);
 				const img = new Image();
-				img.src = p.full || p.image;
+				img.src = p.thumbnail || p.image;
+				img.dataset.photoMedium = p.image;
+				img.dataset.noLazy = "1";
 				img.loading = "lazy";
 				img.decoding = "async";
 				img.alt = p.alt;
@@ -14060,7 +14109,7 @@ dxOnPageReady(() => {
 		{ threshold: 0.08 },
 	);
 	const attach = (media) => {
-		if (seen.has(media)) return;
+		if (media.matches('[data-photo-medium],.dx-gallery-upgrade') || seen.has(media)) return;
 		seen.add(media);
 		media.classList.add("dx-colour-pending");
 		observer.observe(media);
@@ -14122,7 +14171,7 @@ dxOnPageReady(() => {
 		if (seen.has(section)) return;
 		seen.add(section);
 		// These components already reveal their own sections or content.
-		if (section.closest('.dx-instagram, #fitness-story, .dx-pulse, .gym-review-editorial, .dx-contact-aside, .service-detail-enquiry, .calculator-experience, .pricing-calculator, body.home .what-i-do') ||
+		if (section.closest('.dx-instagram, #fitness-story, .dx-pulse, .gym-review-editorial, .dx-contact-aside, .service-detail-enquiry, .dx-n118-waitlist > .dx-page-hero, .calculator-experience, .pricing-calculator, body.home .what-i-do') ||
 			section.matches('.dx-n118-waitlist .dx-n118-section, .service-detail .service-detail-section')) return;
 		if (section.getBoundingClientRect().top < innerHeight) return;
 		section.classList.add("dx-section-pending");
@@ -17503,21 +17552,22 @@ document.addEventListener('DOMContentLoaded', () => {
 	update();
 });
 
-document.addEventListener('DOMContentLoaded', () => {
+dxOnPageReady(() => {
 	const hero = document.querySelector('.dx-n118-waitlist > .dx-page-hero');
-	const art = hero?.querySelector('.dx-page-hero-art');
-	const stylesheet = document.querySelector('link[href*="/themes/dxndre/build/"]');
-	if (art && stylesheet) {
-		art.src = new URL('../assets/img/fitness-repaired.webp', stylesheet.href).href;
-	}
-
-	if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-	Array.from(hero.children).forEach((element, index) => {
-		element.animate(
-			[{ opacity: 0, translate: '0 16px' }, { opacity: 1, translate: '0 0' }],
-			{ duration: 680, delay: index * 75, easing: 'ease-out', fill: 'backwards' },
-		);
+	if (!hero || hero.dataset.n118Entrance) return;
+	hero.dataset.n118Entrance = 'true';
+	const art = hero.querySelector('.dx-page-hero-art');
+	const sheet = document.querySelector('link[href*="/themes/dxndre/build/"]');
+	if (art && sheet) art.src = new URL('../assets/img/fitness-repaired.webp',sheet.href).href;
+	const motion = matchMedia('(prefers-reduced-motion: reduce)');
+	if (!motion.matches) [...hero.children].filter(el=>el!==art).forEach((el,index)=>{
+		el.getAnimations().forEach(animation=>animation.cancel());
+		el.animate([{opacity:0,translate:'0 16px'},{opacity:1,translate:'0 0'}],{duration:700,delay:index*90,fill:'backwards',easing:'ease-out'});
 	});
+	let frame;
+	const paint=()=>{frame=0;if(art)art.style.setProperty('--n118-parallax',motion.matches?'0px':Math.min(hero.offsetHeight*.18,Math.max(0,-hero.getBoundingClientRect().top)*.18)+'px');};
+	addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(paint);},{passive:true});
+	motion.addEventListener('change',paint);paint();
 });
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -17562,6 +17612,7 @@ document.addEventListener('click', (event) => {
 });
 
 function dxGymFinderStep(steps, index) {
+ if(index<0||index>=steps.length)return;
  if (index === 1) {
   const required = new Set([...steps[0].querySelectorAll('[name="essential"]:checked')].map(input=>input.value));
   const root = steps[1].querySelector('[data-finder-priorities]');
@@ -17585,14 +17636,41 @@ function dxGymFinderStep(steps, index) {
  }
 
 	steps.forEach((step, position) => { step.hidden = position !== index; });
+	const form = steps[index].closest('form');
+	const root = form.closest('[data-gym-finder]');
+	root.dataset.finderStep = String(index);
+	const scene = root.closest('[data-finder-scene]');
+	if (scene) scene.dataset.finderStep = String(index);
+	root.querySelectorAll('[data-finder-progress] li').forEach((item, position) => {
+		if (position === index) item.setAttribute('aria-current', 'step'); else item.removeAttribute('aria-current');
+		item.classList.toggle('is-complete', position < index);
+	});
+	const summary = root.querySelector('[data-finder-summary]');
+	if (summary) {
+		const names = [...form.querySelectorAll('[name="essential"]:checked')].map(input => input.closest('label').textContent.trim());
+		summary.textContent = names.length ? `Essential: ${names.join(' · ')}` : 'No essential facilities selected.';
+		summary.hidden = index === 0;
+	}
+	const additional = root.closest('[data-gym-content]')?.querySelector('[data-finder-more]');
+	if (additional) additional.hidden = index !== 2 || additional.dataset.hasResults !== 'true';
+	root.dispatchEvent(new CustomEvent('dxgym:finder-step', {bubbles:true, detail:{step:index}}));
 	const legend = steps[index].querySelector('legend');
 	legend.tabIndex = -1;
-	legend.focus({ preventScroll: true });
- const form=steps[index].closest('form'), bar=document.querySelector('.dxgym-topbar'); let scroller=form.parentElement;while(scroller&&scroller!==document.body&&!(scroller.scrollHeight>scroller.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)))scroller=scroller.parentElement;const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';const targetTop=Math.max(0,bar?.getBoundingClientRect().bottom||0)+24;if(scroller&&scroller!==document.body)scroller.scrollTo({top:scroller.scrollTop+form.getBoundingClientRect().top-Math.max(scroller.getBoundingClientRect().top+24,targetTop),behavior});else window.scrollTo({top:scrollY+form.getBoundingClientRect().top-targetTop,behavior});
+	const origin = document.activeElement;
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const entrance = !reduced ? steps[index].animate([{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}],220) : null;
+	if (!reduced) steps[index].querySelectorAll('legend, fieldset > p, .dxgym-finder-options > label, .dxgym-priority-section > h3, .dxgym-match-score, .dxgym-match-card__copy > *, button').forEach((item, position) => item.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,delay:Math.min(position * 45,360),easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}));
+	const ready = () => {
+		if (!legend.isConnected || root.dataset.finderStep !== String(index)) return;
+		if (document.activeElement === origin || document.activeElement === document.body) legend.focus({preventScroll:true});
+		const bar = document.querySelector('.dxgym-topbar');
+		const top = Math.max(0, bar?.getBoundingClientRect().bottom || 0) + 24;
+		if (legend.getBoundingClientRect().top < top || legend.getBoundingClientRect().bottom > innerHeight - 100) {
+			window.scrollTo({top:Math.max(0,scrollY + legend.getBoundingClientRect().top - top),behavior:reduced?'auto':'smooth'});
+		}
+	};
+	if (entrance) entrance.finished.then(ready,()=>{}); else requestAnimationFrame(ready);
 
-	if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		steps[index].animate([{ opacity: 0, translate: '0 8px' }, { opacity: 1, translate: '0 0' }], 220);
-	}
 }
 
 function dxGymTodayHours(hours, date = new Date()) {
@@ -17629,13 +17707,20 @@ document.addEventListener('submit', (event) => {
 		}).sort((first, second) => second.match - first.match || second.coverage - first.coverage || second.overall - first.overall);
 	const results = form.querySelector('[data-finder-results]');
 	results.replaceChildren();
+	const finder = form.closest('[data-gym-finder]');
+	const immersive = !!finder.closest('[data-finder-scene]');
+	const additional = immersive ? finder.closest('[data-gym-content]').querySelector('[data-finder-more]') : null;
+	const additionalResults = additional?.querySelector('[data-finder-more-results]');
+	if (additionalResults) additionalResults.replaceChildren();
+	if (additional) { additional.dataset.hasResults = String(matches.length > 1); additional.hidden = matches.length < 2; }
+
 	const note = document.createElement('p');
 	note.textContent = !matches.length
 		? 'No reviewed gyms have assessed ratings for every essential or very important amenity. Try adjusting your priorities.'
 		: 'Ranked using all your selected priorities. Essential and very important amenities must have an assessed rating. Unavailable or unassessed priorities cannot boost a match; check today’s hours before travelling.';
 	results.append(note);
-	const grid = document.createElement('div'); grid.className = 'dxgym-match-grid'; results.append(grid);
- let displayed=0; const renderBatch=()=>{const start=displayed; displayed=Math.min(matches.length,displayed+3); matches.slice(start,displayed).forEach((gym, localIndex) => { const index=start+localIndex;
+	const grid = document.createElement('div'); grid.className = 'dxgym-match-grid'; (additionalResults || results).append(grid);
+ let displayed=0; const renderBatch=()=>{const start=displayed; displayed=Math.min(matches.length,displayed+(immersive && displayed===0 ? 4 : 3)); matches.slice(start,displayed).forEach((gym, localIndex) => { const index=start+localIndex;
   const card = document.createElement('article'); card.className = 'dxgym-match-card';
   const image = document.createElement('img');
   const placeholder = form.closest('[data-gym-finder]').dataset.placeholder;
@@ -17644,8 +17729,8 @@ document.addEventListener('submit', (event) => {
   image.addEventListener('error', () => { if (!image.classList.contains('is-placeholder')) { image.classList.add('is-placeholder'); image.src=placeholder; } });
   card.append(image);
   const copy = document.createElement('div'); copy.className='dxgym-match-card__copy';
-  const rank=document.createElement('p'); rank.className='dxgym-eyebrow'; rank.textContent='Match '+String(index+1).padStart(2,'0');
-  const title=document.createElement('h3'); const review=document.createElement('a'); review.href=gym.url; review.textContent=gym.name; title.append(review);
+  const rank=document.createElement('p'); rank.className='dxgym-eyebrow'; rank.textContent=immersive && index===0 ? 'Your closest match' : 'Match '+String(index+1).padStart(2,'0');
+  const title=document.createElement(immersive && index===0 ? 'h2' : 'h3'); const review=document.createElement('a'); review.href=gym.url; review.textContent=gym.name; title.append(review);
   const location=document.createElement('p'); location.className='dxgym-match-location';
   location.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
   const locationText=document.createElement('span'); locationText.textContent=gym.location; location.append(locationText);
@@ -17660,11 +17745,17 @@ document.addEventListener('submit', (event) => {
   const amenities=document.createElement('div');amenities.className='dxgym-match-amenities';
   const names={gym:'Gym',swim:'Wetside',wet:'Wetside',spa:'Spa',cafe:'Café / Workspace',clean:'Cleanliness',parking:'Parking',padel:'Padel'};
   for(const key of new Set([...required,...priorities.map(([key])=>key)])){const available=key==='padel'?gym.padel==='available':isAssessed(gym.scores[key]);const pill=document.createElement('span');pill.className=available?'is-available':'is-unavailable';pill.innerHTML=available?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 10 4 4 8-8"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>';pill.append(document.createTextNode(names[key]||key));pill.title=available?'Assessed amenity':'Unavailable or not assessed';amenities.append(pill);}
-  copy.append(rank,heading,location,amenities,links); card.append(copy); grid.append(card);if(start>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:500,delay:localIndex*75,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
+  copy.append(rank,heading,location,amenities,links); card.append(copy); if(immersive && index===0){card.classList.add('dxgym-match-card--featured');results.append(card);}else grid.append(card);if(start>0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate([{opacity:0,translate:'0 14px'},{opacity:1,translate:'0 0'}],{duration:500,delay:localIndex*75,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'});
  }); more.hidden=displayed>=matches.length; };
- const more=document.createElement('button');more.type='button';more.className='dxgym-button dxgym-load-more';more.textContent='Load 3 more gyms';results.append(more);
+ const more=document.createElement('button');more.type='button';more.className='dxgym-button dxgym-load-more';more.textContent='Load 3 more gyms';(additionalResults || results).append(more);
  more.addEventListener('click',()=>{more.disabled=true;more.setAttribute('aria-busy','true');more.textContent='Loading gyms…';grid.classList.add('is-loading');setTimeout(()=>{if(!results.isConnected)return;renderBatch();grid.classList.remove('is-loading');more.disabled=false;more.removeAttribute('aria-busy');more.textContent='Load 3 more gyms';},350);});renderBatch();
+ if (immersive && matches.length) finder.dispatchEvent(new CustomEvent('dxgym:finder-result',{bubbles:true,detail:{gym:matches[0]}}));
+ if (!matches.length) {
+  const revise=document.createElement('button');revise.type='button';revise.className='dxgym-button dxgym-finder-continue';revise.textContent='Change facilities';revise.addEventListener('click',()=>dxGymFinderStep([...form.querySelectorAll('fieldset')],0));results.append(revise);
+ }
 	dxGymFinderStep([...form.querySelectorAll('fieldset')], 2);
+	const announcement = finder.querySelector('[data-finder-announcement]');
+	if (announcement) announcement.textContent = matches.length ? `${matches.length} matching gyms. Your closest match is ${matches[0].name}.` : 'No matching gyms. Change facilities or edit priorities to try again.';
  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) grid.querySelectorAll('article').forEach((card,index)=>card.animate([{opacity:0,translate:'0 18px'},{opacity:1,translate:'0 0'}],{duration:650,delay:90+index*100,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}));
 });
 
@@ -17832,7 +17923,7 @@ dxOnPageReady(()=>{
  const start=()=>{
  const selector='[class*="gallery"] img,[class*="photo-grid"] img,.dxf-media-grid img,.wp-block-gallery img,.gym-review-gallery img,[data-photo] img';
  const versions=new WeakMap();
- const bind=img=>{const source=img.currentSrc||img.src;if(versions.get(img)===source)return;versions.set(img,source);const parent=img.parentElement?.tagName==='PICTURE'?img.parentElement.parentElement:img.parentElement;if(!parent)return;
+ const bind=img=>{if(img.matches('[data-photo-medium],.dx-gallery-upgrade'))return;const source=img.currentSrc||img.src;if(versions.get(img)===source)return;versions.set(img,source);const parent=img.parentElement?.tagName==='PICTURE'?img.parentElement.parentElement:img.parentElement;if(!parent)return;
  const finish=()=>{if(versions.get(img)!==source)return;img.classList.remove('dx-gallery-pending');if(!parent.querySelector('.dx-gallery-pending')){parent.classList.remove('dx-gallery-loading');parent.removeAttribute('aria-busy');}if(img.naturalWidth)img.classList.add('dx-gallery-ready');};
  if(img.complete){if(img.naturalWidth)img.decode?.().catch(()=>{});return;}
  parent.classList.add('dx-gallery-loading');parent.setAttribute('aria-busy','true');img.classList.add('dx-gallery-pending');
@@ -17873,4 +17964,67 @@ dxOnPageReady(()=>{
  const observer=new IntersectionObserver(entries=>{glow.classList.toggle('is-visible',entries[0].isIntersecting);},{rootMargin:'-12% 0px -12% 0px',threshold:0});observer.observe(section);
 });
 
-dxOnPageReady(()=>{const command=document.querySelector('#dx-command-open');if(!command)return;let frame;const place=()=>{frame=0;const box=command.getBoundingClientRect();document.querySelectorAll('.dxbus-toast,.dxbus-app #dxb-status').forEach(toast=>{toast.style.setProperty('--dx-toast-bottom',(innerHeight-box.top+16)+'px');toast.style.maxWidth='min(420px,calc(100vw - 32px))';});};const schedule=()=>{if(!frame)frame=requestAnimationFrame(place);};new ResizeObserver(schedule).observe(command);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});addEventListener('resize',schedule);place();});
+dxOnPageReady(()=>{const command=document.querySelector('#dx-command-open');if(!command)return;let frame;const place=()=>{frame=0;const box=command.getBoundingClientRect();document.querySelectorAll('.dxbus-toast').forEach(toast=>{toast.style.setProperty('--dx-toast-bottom',(innerHeight-box.top+16)+'px');toast.style.maxWidth='min(420px,calc(100vw - 32px))';});};const schedule=()=>{if(!frame)frame=requestAnimationFrame(place);};new ResizeObserver(schedule).observe(command);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});addEventListener('resize',schedule);place();});
+
+// Gallery rows request thumbnails first, then crossfade decoded Large variants.
+dxOnPageReady(() => {
+	const selector='img[data-photo-medium]', known=new WeakSet(), started=new WeakSet(), queue=[];
+	let active=0;
+	const decoded=async (src)=>{const image=new Image();image.decoding='async';image.src=src;await image.decode();return image;};
+	const upgrade=async image=>{
+		if(!image.isConnected)return;
+		try {
+			if(image.dataset.photoThumb){const thumb=await decoded(image.dataset.photoThumb);if(!image.isConnected)return;image.src=thumb.src;image.dataset.photoQuality='thumbnail';}
+			const source=image.dataset.photoFull||image.dataset.photoLarge||image.dataset.photoMedium;
+			if(!source)return;
+			const next=await decoded(source);if(!image.isConnected)return;
+			if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+				const overlay=image.cloneNode(false);overlay.removeAttribute('data-photo-medium');overlay.removeAttribute('data-photo-thumb');overlay.removeAttribute('data-photo-large');overlay.removeAttribute('data-photo-full');overlay.removeAttribute('id');overlay.alt='';overlay.setAttribute('aria-hidden','true');overlay.className='dx-gallery-upgrade';
+				overlay.src=next.src;const parent=image.parentElement;
+				if(getComputedStyle(parent).position==='static')parent.style.position='relative';
+				overlay.style.setProperty('inset','auto');overlay.style.setProperty('left',image.offsetLeft+'px');overlay.style.setProperty('top',image.offsetTop+'px');overlay.style.setProperty('width',image.clientWidth+'px','important');overlay.style.setProperty('height',image.clientHeight+'px','important');parent.append(overlay);await overlay.animate([{opacity:0},{opacity:1}],{duration:550,fill:'forwards',easing:'ease-in-out'}).finished;
+				image.src=next.src;await image.decode();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));overlay.remove();
+			}else image.src=next.src;
+			image.dataset.photoQuality=image.dataset.photoFull?'full':'large';
+		}catch(_){image.dataset.photoQuality=image.src.startsWith('data:')?'error':'thumbnail';}
+	};
+	const drain=()=>{while(active<3&&queue.length){const image=queue.shift();active++;upgrade(image).finally(()=>{active--;drain();});}};
+	const row=image=>{
+		const gallery=image.closest('.dxb-gallery,.dx-photo-grid,.dxf-media-grid,.wp-block-gallery,.gym-review-gallery__grid,[data-photo-gallery],#dxb-gallery')||image.parentElement;
+		const top=image.getBoundingClientRect().top;
+		const images=[...gallery.querySelectorAll(selector)].filter(item=>Math.abs(item.getBoundingClientRect().top-top)<32);
+		for(const item of images.length?images:[image])if(!started.has(item)){started.add(item);observer?.unobserve(item);queue.push(item);}
+		drain();
+	};
+	const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top).forEach(entry=>row(entry.target)),{rootMargin:'100px 0px'}):null;
+	const bind=image=>{if(known.has(image))return;known.add(image);const width=Number(image.getAttribute('width')),height=Number(image.getAttribute('height'));if(width>0&&height>0){image.style.setProperty('--dx-photo-ratio',width+'/'+height);image.style.setProperty('aspect-ratio',width+'/'+height,'important');}image.dataset.photoQuality='pending';if(observer)observer.observe(image);else row(image);};
+	document.querySelectorAll(selector).forEach(bind);
+	new MutationObserver(records=>{for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches(selector))bind(node);node.querySelectorAll(selector).forEach(bind);}}).observe(document.body,{childList:true,subtree:true});
+});
+
+// Footer route status stays in normal document flow and sticks within its footer.
+dxOnPageReady(()=>{const status=document.querySelector('.dxbus-app #dxb-status'),footer=document.querySelector('.dxbus-main .dx-site-footer, .dxbus-main footer');if(status&&footer){footer.prepend(status);status.classList.add('is-footer-status');}});
+
+// Refresh anti-spam timing tokens independently of cached contact-page markup.
+dxOnPageReady(()=>{document.querySelectorAll('form input[name="dx_contact_challenge"]').forEach(field=>{fetch('/wp-json/dx-site/v1/contact-challenge',{cache:'no-store',credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject()).then(data=>{if(typeof data.token==='string')field.value=data.token;}).catch(()=>{});});});
+
+// Keep symbolic glyphs in text presentation on platforms with colour-emoji fallback.
+dxOnPageReady(() => {
+	const symbols=/([\u2190-\u21ff\u2300-\u23ff\u2600-\u27bf])[\ufe0e\ufe0f]?/g;
+	const normalise=root=>{
+		if(root.nodeType===3){if(root.parentElement?.closest('script,style,code,pre,textarea,svg'))return;const next=root.nodeValue.replace(symbols,'$1\ufe0e');if(next!==root.nodeValue)root.nodeValue=next;return;}
+		const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let text;while((text=walker.nextNode()))normalise(text);
+	};
+	normalise(document.body);
+	new MutationObserver(records=>{for(const record of records){if(record.type==='characterData')normalise(record.target);else record.addedNodes.forEach(normalise);}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+});
+
+// Keep supporting investment copy in readable sentence case as totals update.
+dxOnPageReady(()=>{
+	const calculator=document.querySelector('.pricing-calculator');if(!calculator)return;
+	const tidy=()=>calculator.querySelectorAll('.summary-price [data-pay-today], [data-multi-price-note], [data-multi-monthly]').forEach(node=>{
+		const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let text;
+		while((text=walker.nextNode())){const next=text.nodeValue.replace(/AFTER FINAL QUOTE ACCEPTANCE/g,'After final quote acceptance').replace(/INDICATIVE TOTAL\. CONFIGURE EACH SERVICE TO REFINE ITS REQUIREMENTS AND PRICE\./g,'Indicative total. Configure each service to refine its requirements and price.');if(next!==text.nodeValue)text.nodeValue=next;}
+	});
+	tidy();new MutationObserver(tidy).observe(calculator,{childList:true,subtree:true,characterData:true});
+});

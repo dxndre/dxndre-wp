@@ -1,0 +1,298 @@
+// December editorial and dashboard refinements.
+body.is-frontend #header #navbar.dx-menu .dx-menu__list > li > a::before {
+	background: transparent !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+}
+
+body.single-gym-review #main .gym-review-location__directions {
+	position: relative;
+	z-index: 1001;
+	margin-bottom: 2rem;
+	padding: 0.75rem 1rem;
+	background: #101716;
+}
+
+html[data-dxgym-theme] body.dxgym-page #dxgym-app [data-finder-more] {
+	.dxgym-eyebrow {
+		margin-bottom: 0 !important;
+	}
+
+	.dxgym-match-heading {
+		margin-top: 0 !important;
+	}
+
+	.dxgym-match-location {
+		align-items: center;
+
+		svg {
+			margin-top: 0;
+		}
+	}
+}
+
+body .pricing-calculator {
+	[data-multi-price-note],
+	[data-multi-monthly] {
+		max-width: 62ch;
+		margin: 1rem 0 0 !important;
+		font-size: clamp(0.85rem, 1vw, 1rem) !important;
+		line-height: 1.6 !important;
+		letter-spacing: 0 !important;
+		text-transform: none !important;
+	}
+}
+
+body.home #main .what-i-do {
+	position: relative;
+	background: #000 !important;
+
+	&::before {
+		position: absolute;
+		inset: -5rem 0 auto;
+		height: 5rem;
+		background: linear-gradient(transparent, #000);
+		pointer-events: none;
+		content: "";
+	}
+}
+
+.dx-n118-waitlist > .dx-page-hero {
+	animation: none !important;
+
+	> * {
+		animation: none !important;
+	}
+
+	.dx-page-hero-art {
+		translate: 0 var(--n118-parallax, 0px);
+		will-change: translate;
+	}
+
+	.dx-n118-accent {
+		position: relative;
+		display: inline-block;
+
+		&::after {
+			position: absolute;
+			inset: auto 0 -0.08em;
+			height: 0.025em;
+			background: currentcolor;
+			transform: scaleX(0);
+			transform-origin: left;
+			animation: dx-n118-underline 1.1s 0.9s ease forwards;
+			content: "";
+		}
+	}
+}
+
+img[data-photo-quality="pending"] {
+	background: linear-gradient(100deg, #162022 20%, #253336 45%, #162022 70%);
+	background-size: 200% 100%;
+	animation: dx-gallery-loading 1.8s ease-in-out infinite;
+}
+
+.dx-gallery-upgrade {
+	position: absolute !important;
+	inset: 0;
+	width: 100% !important;
+	height: 100% !important;
+	object-fit: cover;
+	pointer-events: none;
+}
+
+// Request text presentation; SVG icons retain their own rendering.
+html {
+	font-variant-emoji: text;
+}
+
+@keyframes dx-gallery-loading {
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@keyframes dx-n118-underline {
+	to {
+		transform: scaleX(1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	img[data-photo-quality="pending"],
+	.dx-n118-waitlist .dx-n118-accent::after {
+		animation: none;
+	}
+}
+
+.dxgym-club-address {
+	display: block;
+	margin-top: 0.35rem;
+	font-size: 0.8em;
+	font-weight: 400;
+	line-height: 1.5;
+}
+
+body .pricing-calculator .summary-price {
+	> p:first-child {
+		margin: 0 0 0.75rem;
+		font-size: 0.8rem;
+		line-height: 1.4;
+		letter-spacing: 0.08em;
+	}
+
+	.price {
+		display: block;
+		margin-bottom: 1rem;
+		font-size: clamp(3rem, 6vw, 5rem);
+		line-height: 1.1;
+	}
+
+	[data-pay-today],
+	[data-multi-price-note] {
+		max-width: 58ch;
+		margin: 0.75rem 0 0 !important;
+		font-size: 0.9rem !important;
+		font-weight: 400;
+		line-height: 1.6 !important;
+		letter-spacing: 0 !important;
+		text-transform: none !important;
+	}
+}
+
+body.is-frontend.page-buses
+	#header
+	#navbar.dx-menu.navbar-collapse
+	.dx-menu__list
+	> li
+	> a.is-current-buses::before {
+	background: transparent !important;
+	box-shadow: none !important;
+	border: 0 !important;
+}
+
+body.is-frontend #main .dx-n118-waitlist > .dx-page-hero .dx-page-hero-art {
+	mask-image: linear-gradient(
+		transparent,
+		#000 15%,
+		#000 50%,
+		transparent 80%
+	);
+}
+
+// The project return link has a single underline owner: its text span.
+body.is-frontend #main .story-hero a.back {
+	border: 0 !important;
+	text-decoration: none;
+	box-shadow: none;
+
+	&::after {
+		content: none !important;
+	}
+}
+
+// Match the live-position row to the vehicle facts grid above it.
+body.dxbus-page .dxbus-app .dxb-fleet-modal {
+	width: min(70rem, calc(100vw - 2rem)) !important;
+	min-width: 0 !important;
+	max-width: calc(100vw - 2rem) !important;
+	box-sizing: border-box;
+	border: 0;
+
+	:is(
+			.dxb-fleet-item,
+			.dxb-fleet-identity,
+			.dxbus-vehicle-parameters,
+			.dxb-fleet-position,
+			.dxb-vehicle-field
+		) {
+		border: 0 !important;
+		box-shadow: none;
+	}
+
+	.dxbus-vehicle-parameters,
+	.dxb-fleet-position:not(.is-warning) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem 1.5rem;
+		padding-inline: 0;
+		align-items: start;
+
+		> .dxb-vehicle-field {
+			order: 0;
+			margin: 0;
+			padding: 0;
+			text-align: left;
+		}
+
+		@include media-breakpoint-up(sm) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		@include media-breakpoint-up(lg) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+}
+
+// Fleet list cards keep matching field columns across both rows.
+body.dxbus-page .dxbus-app .dxb-fleet-modal .dxb-fleet-item:has(.dxb-fleet-identifiers) {
+	.dxb-fleet-identifiers,
+	.dxb-fleet-position:not(.is-warning) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem 1.5rem;
+		padding-inline: 0;
+		@include media-breakpoint-up(sm) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+}
+body .dxbus-app .dxbus-tracked-route-tiles {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	max-width: min(18rem, 60vw);
+	padding: .5rem;
+	background: #101a20eb;
+	&[hidden] { display: none; }
+	.dx-route-badge { padding: .25rem .5rem; }
+}
+body .dxbus-app .leaflet-tooltip.dxbus-route-tooltip {
+	border: 0 !important;
+	padding: 1rem 1.25rem !important;
+	.dxbus-route-tooltip-content {
+		display: grid;
+		gap: .35rem;
+		small { color: #e7c36b; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+		strong { font-size: 1rem; font-weight: 500; }
+	}
+}
+body .dxbus-app .dxb-pinned-arrivals-header > button {
+	transition: background-color 200ms ease, color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+	&:hover { background: #e7c36b; color: #101a20; transform: rotate(90deg); }
+	&:active { transform: rotate(90deg) scale(.9); }
+	&:focus-visible { outline: 2px solid #e7c36b; outline-offset: 4px; }
+	@media (prefers-reduced-motion: reduce) { transition: none; transform: none; }
+}
+img[data-photo-medium] {
+	display: block;
+	height: auto;
+	object-fit: cover;
+}
+
+body .dxb #dxb-gallery .dxb-photo-card > img[data-photo-medium] {
+	aspect-ratio: var(--dx-photo-ratio) !important;
+	width: 100%;
+	max-width: 100%;
+}
+body .dxb #dxb-gallery .dxb-photo-card > img.dx-gallery-upgrade {
+	aspect-ratio: var(--dx-photo-ratio) !important;
+	max-width: 100%;
+}
+
+body .dxb #dxb-gallery .dxb-photo-card {
+	min-width: 0;
+	max-width: 100%;
+}

@@ -898,7 +898,10 @@ JS
 							<figure>
 
 								<img
-									src="<?php echo esc_url( $gallery_image['url'] ); ?>"
+									src="<?php echo esc_attr(dx_gallery_placeholder()); ?>"
+									data-photo-thumb="<?php echo esc_url(wp_get_attachment_image_url($image_id, 'thumbnail')); ?>"
+									data-photo-large="<?php echo esc_url(wp_get_attachment_image_url($image_id, 'large')); ?>"
+									data-photo-medium="<?php echo esc_url(wp_get_attachment_image_url($image_id, 'large')); ?>"
 									data-full="<?php echo esc_url( $gallery_image['url'] ); ?>"
 									width="<?php echo esc_attr( $gallery_image['width'] ); ?>"
 									height="<?php echo esc_attr( $gallery_image['height'] ); ?>"

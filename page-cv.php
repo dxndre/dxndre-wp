@@ -65,6 +65,7 @@ usort($jobs, static fn($a, $b) => ($rank[$a['company']] ?? PHP_INT_MAX) <=> ($ra
         <?php if (!$priority) : ?><dl class="cv-facts"><div><dt>10+</dt><dd>Years of experience</dd></div><div><dt>WordPress</dt><dd>Multi-region platforms &amp; intuitive CMS experiences</dd></div><div><dt>End to end</dt><dd>Discovery, delivery &amp; ongoing optimisation</dd></div></dl><?php endif; ?>
       </div>
     </section>
+    <section class="cv-section cv-practical-experience" aria-labelledby="cv-practical-title"><div class="cv-section__label"><p class="cv-kicker">Practical experience</p><h2 id="cv-practical-title">Beyond the desk.</h2></div><div><h3>Driving</h3><p><?php echo esc_html($cv['driving']); ?></p><?php foreach ($cv['additionalExperience'] as $item): ?><h3><?php echo esc_html($item['role']); ?></h3><p><?php echo esc_html($item['description']); ?></p><?php endforeach; ?></div></section>
     <section id="cv-experience" class="cv-section" aria-labelledby="cv-experience-title">
       <div class="cv-section__label"><p class="cv-kicker">02 / Experience</p><h2 id="cv-experience-title">The work.<br>The progression.</h2><p class="cv-aside-note">Agency, in-house and independent.<br>A career built through delivery.</p><a class="cv-text-link" href="<?php echo esc_url(home_url('/portfolio/')); ?>">See selected projects ↗</a></div>
       <div class="cv-timeline">

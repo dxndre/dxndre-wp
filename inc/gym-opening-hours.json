@@ -15,7 +15,7 @@
   },
   "PureGym Marylebone": {
     "source": "https://www.puregym.com/gymsandcities/london-marylebone",
-    "label": "Mon\u2013Fri 06:30\u201322:00 \u00b7 Sat\u2013Sun 08:00\u201320:00",
+    "label": "Mon–Fri 06:30–22:00 · Sat–Sun 08:00–20:00",
     "open24": false,
     "weekly": [
       [
@@ -101,28 +101,349 @@
   "David Lloyds Chigwell": {
     "source": "https://www.davidlloyd.co.uk/clubs/chigwell/",
     "sourceType": "operator",
-    "label": "Not 24-hour \u00b7 check club hours",
+    "label": "Not 24-hour · check club hours",
     "open24": false,
     "weekly": null,
     "checked": "",
-    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data"
+    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data",
+    "address": "Roding Lane, Buckhurst Hill, Chigwell, IG9 6BJ",
+    "locationChecked": "2026-12-02"
   },
   "David Lloyds Enfield": {
     "source": "https://www.davidlloyd.co.uk/clubs/enfield/",
     "sourceType": "operator",
-    "label": "Not 24-hour \u00b7 check club hours",
+    "label": "Not 24-hour · check club hours",
     "open24": false,
     "weekly": null,
     "checked": "",
-    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data"
+    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data",
+    "address": "Carterhatch Lane, Enfield, Middlesex, EN1 4LF",
+    "locationChecked": "2026-12-02"
   },
   "David Lloyds Colliers Wood": {
     "source": "https://www.davidlloyd.co.uk/clubs/colliers-wood/",
     "sourceType": "operator",
-    "label": "Not 24-hour \u00b7 check club hours",
+    "label": "Not 24-hour · check club hours",
     "open24": false,
     "weekly": null,
     "checked": "",
-    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data"
+    "basis": "Official club page checked 2026-11-19; daily schedule not available in public page data",
+    "address": "29 Chapter Way, London, SW19 2RF",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Trafford City": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/manchester-trafford-city/",
+    "address": "Barton Embankment, Trafford City, Manchester, M17 8RH",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Harlow": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/harlow/",
+    "address": "Newhall Way, Harlow Innovation Park, Harlow, CM17 9LX",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Brighton": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/brighton/",
+    "address": "Brighton Marina Village, Brighton, BN2 5UF",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Hatfield": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/hatfield/",
+    "address": "The Hangar, Hatfield Business Park, Hatfield, Hertfordshire, AL10 9AX",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Rugby": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/rugby/",
+    "address": "Crick Road, Rugby, CV23 0AB",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Teesside": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/teesside/",
+    "address": "Tees Barrage Way, Thornaby, Stockton-on-Tees, Cleveland, TS17 6QA",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Eastbourne": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/eastbourne/",
+    "address": "Broadwater Way, Hampden Park, Eastbourne, BN22 9PZ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Sudbury Hill": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/sudbury-hill/",
+    "address": "Greenford Road, Greenford, Middlesex, UB6 0HX",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Notting Hill": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/notting-hill/",
+    "address": "1 Alfred Road, London, W2 5EU",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Cambridge": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/cambridge/",
+    "address": "Coldham’s Business Park, Coldham’s Lane, Cambridge, CB1 3LH",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Kidbrooke": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/kidbrooke-village/",
+    "address": "Kidbrooke Park Road, Corner of Weigall Road, London, SE12 8HG",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Purley": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/purley/",
+    "address": "Hannibal Way, Croydon, Surrey, CR0 4RW",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Chorley": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/chorley/",
+    "address": "Moss Lane, Whittle-le-Woods, Chorley, Lancashire PR6 8AB",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Harrogate": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/harrogate/",
+    "address": "Oakdale Place, Harrogate, North Yorkshire, HG1 2LA ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Nottingham": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/nottingham/",
+    "address": "Aspley Lane, Nottingham, Nottinghamshire, NG8 5AR",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Basildon": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/basildon/",
+    "address": "Festival Leisure Park, Pipps Hill Road South, Basildon, SS14 3DG ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Epsom": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/epsom/",
+    "address": "Central Boiler House, Horton Lane, Epsom, Surrey, KT19 8PL",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Fulham": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/fulham/",
+    "address": "Unit 24, Fulham Broadway Retail Centre, Fulham Road, London, SW6 1BW",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Hampton": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/hampton/",
+    "address": "Staines Road, Hampton, Middlesex, TW2 5JD",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Sunderland": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/sunderland/",
+    "address": "3 Camberwell Way, Doxford Park, Sunderland, Tyne & Wear, SR3 3XN",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Birmingham": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/birmingham/",
+    "address": "Shady Lane, Great Barr, Birmingham, B44 9ER",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Newcastle": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/newcastle/",
+    "address": "Castle Farm Road, South Gosforth, Newcastle, NE3 1SN",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Acton Park": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/acton-park/",
+    "address": "East Acton Lane, West London, W3 7HB",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Bushey": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/bushey/",
+    "address": "Hartspring Lane, Bushey, Watford, Hertfordshire WD23 2DL ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Cricklewood Lane": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/cricklewood-lane/",
+    "address": "108-110 Cricklewood Lane, London, NW2 2DS",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Gidea Park": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/gidea-park/",
+    "address": "Squirrels Heath Lane, Gidea Park, Romford, Essex, RM11 2DY",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Heston": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/heston/",
+    "address": "Southall Lane, Hounslow, Middlesex, TW5 9PE",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Kingston": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/kingston/",
+    "address": "2nd Floor The Rotunda, Clarence Street, Kingston upon Thames, Surrey, KT1 1QJ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Cheam": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/cheam/",
+    "address": "Ewell Road, Cheam, Sutton, SM3 8DP",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Maidenhead": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/maidenhead/",
+    "address": "Grenfell Island, Grenfell Place, Maidenhead, Berkshire, SL6 1HJ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Leeds": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/leeds/",
+    "address": "Tongue Lane, Moortown, Leeds, West Yorkshire, LS6 4QW",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Luton": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/luton/",
+    "address": "910 Capability Green, Luton, Bedfordshire, LU1 3LU",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Stevenage": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/stevenage/",
+    "address": "Stevenage Leisure Park, Kingsway, Stevenage, Hertfordshire, SG1 2UA ",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Kensington": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/kensington/",
+    "address": "Point West, 116 Cromwell Road, London, SW7 4XR",
+    "locationChecked": "2026-12-02"
+  },
+  "David Lloyds Reading": {
+    "label": "Exact hours not yet verified · check club website",
+    "open24": false,
+    "weekly": null,
+    "checked": "",
+    "source": "https://www.davidlloyd.co.uk/clubs/reading-thames-valley-park/",
+    "address": "1 Thames Valley Park Drive, Thames Valley Business Park, Reading, Berkshire, RG6 1PT",
+    "locationChecked": "2026-12-02"
   }
 }

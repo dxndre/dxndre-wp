@@ -1,0 +1,319 @@
+// Requested interaction refinements, isolated to their dashboard components.
+html[data-dxgym-theme] body.dxgym-page #dxgym-app {
+	.dxgym-finder-progress li {
+		transition: color 0.35s ease;
+
+		&::after {
+			position: absolute;
+			top: 0.55rem;
+			left: 0.6rem;
+			width: 100%;
+			height: 2px;
+			background: #e8bf62;
+			transform: scaleX(0);
+			transform-origin: left;
+			transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+			content: "";
+		}
+
+		&.is-complete::after {
+			transform: scaleX(1);
+		}
+
+		&:last-child::after {
+			display: none;
+		}
+
+		span {
+			z-index: 1;
+			transition:
+				background-color 0.35s ease,
+				box-shadow 0.35s ease,
+				transform 0.35s ease;
+		}
+
+		&[aria-current] span {
+			box-shadow: 0 0 0 5px #e8bf6224;
+			transform: scale(1.08);
+		}
+	}
+
+	[data-finder-more] {
+		> h2 {
+			margin-bottom: 1.25rem;
+		}
+
+		.dxgym-match-grid {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) !important;
+			gap: 1.25rem;
+		}
+
+		.dxgym-match-card {
+			display: flex;
+			flex-direction: column;
+			height: auto;
+			min-height: 0;
+
+			> img {
+				width: 100%;
+				height: 13rem !important;
+				min-height: 0 !important;
+				max-height: 13rem;
+				mask-image: none;
+			}
+		}
+
+		.dxgym-match-card__copy {
+			flex: 1;
+		}
+
+		.dxgym-match-heading {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+
+		.dxgym-match-score {
+			max-width: calc(100% - 1.7rem);
+		}
+
+		@include media-breakpoint-up(md) {
+			.dxgym-match-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+			}
+		}
+
+		@include media-breakpoint-up(xl) {
+			.dxgym-match-grid {
+				grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+			}
+		}
+	}
+
+	.dxgym-map-popup__photo {
+		display: block;
+		width: 100%;
+		max-width: none;
+
+		img {
+			display: block;
+			width: 100%;
+			max-width: none;
+			object-fit: cover;
+		}
+	}
+}
+
+body.is-frontend input[type="checkbox"],
+.dxgym-app input[name="open24"] {
+	appearance: none !important;
+	display: inline-grid;
+	flex: 0 0 auto;
+	place-content: center;
+	width: 1.25rem;
+	height: 1.25rem;
+	border: 1px solid currentcolor;
+	border-radius: 0;
+	background: transparent;
+	color: #dfb653;
+	vertical-align: middle;
+	cursor: pointer;
+	transition:
+		background-color 0.25s ease,
+		border-color 0.25s ease,
+		transform 0.25s ease;
+
+	&::after {
+		width: 0.4rem;
+		height: 0.75rem;
+		border-right: 3px solid #192020;
+		border-bottom: 3px solid #192020;
+		transform: translateY(-0.1rem) rotate(45deg) scale(0);
+		transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+		content: "";
+	}
+
+	&:checked {
+		border-color: #dfb653;
+		background: #dfb653 !important;
+		background-image: none !important;
+
+		&::after {
+			transform: translateY(-0.1rem) rotate(45deg) scale(1);
+		}
+	}
+}
+
+.dxbus-app {
+	.dxbus-hero-upgrade {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.dxbus-pinned-route-form {
+		> div:first-of-type {
+			display: flex;
+			align-items: stretch;
+			gap: 0.75rem;
+
+			input {
+				flex: 1;
+				min-width: 0;
+			}
+
+			button {
+				flex: 0 0 auto;
+				margin: 0;
+				padding: 0.75rem 1rem;
+				border-color: #e8bf62;
+				background: #e8bf62;
+				color: #101716;
+			}
+		}
+
+		&[aria-busy="true"] button[type="submit"]::before {
+			display: inline-block;
+			width: 0.8rem;
+			height: 0.8rem;
+			margin-right: 0.5rem;
+			border: 2px solid #10171650;
+			border-top-color: #101716;
+			border-radius: 50% !important;
+			animation: dx-route-spinner 0.7s linear infinite;
+			content: "";
+		}
+	}
+
+	.dxbus-route-quota {
+		position: relative;
+		padding-bottom: 0.75rem;
+
+		&::after {
+			display: block;
+			width: 100%;
+			height: 3px;
+			margin-top: 0.75rem;
+			background: #e8bf62;
+			transform: scaleX(var(--route-quota, 0));
+			transform-origin: left;
+			transition: transform 0.45s ease;
+			content: "";
+		}
+
+		strong {
+			color: #e8bf62;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	#dxbus-pinned-map-status:not([hidden]) {
+		display: block;
+		width: auto;
+		margin: 1rem 0;
+		padding: 1rem 1.25rem;
+		border: 1px solid #e8bf624d;
+		border-left: 3px solid #e8bf62;
+		background: #111d22;
+		color: #d8e7ed;
+		line-height: 1.6;
+	}
+
+	.site-footer #dxb-status.is-footer-status {
+		position: sticky !important;
+		inset: 0 auto auto !important;
+		z-index: 5;
+		width: 100%;
+		max-width: none !important;
+		margin: 0 0 2rem;
+		padding: 1rem 1.5rem;
+		border: 0;
+		border-bottom: 1px solid #e8bf624d;
+		background: #111d22;
+		color: #d8e7ed;
+		white-space: normal;
+	}
+}
+
+@keyframes dx-route-spinner {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dxgym-app .dxgym-finder-progress *,
+	.dxgym-app .dxgym-finder-progress li::after,
+	.dxbus-app .dxbus-route-quota::after,
+	body.is-frontend input[type="checkbox"]::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+@keyframes dx-finder-option-enter {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.dxgym-hero--finder {
+		.dxgym-finder-layout > *,
+		.dxgym-facility-tiles > label,
+		fieldset:first-child > legend,
+		fieldset:first-child > button {
+			animation: dx-finder-option-enter 0.5s both;
+		}
+
+		@for $option from 1 through 6 {
+			.dxgym-facility-tiles > label:nth-child(#{$option}) {
+				animation-delay: $option * 0.055s;
+			}
+		}
+	}
+}
+
+// Route badges carry their own service palette, independently of the active route.
+:is(.dxbus-app, .dxb) {
+	[data-route-tile-type="day"] {
+		background: #df2735 !important;
+		color: #fff !important;
+		-webkit-text-fill-color: #fff;
+	}
+
+	:is([data-route-tile-type="night"], .dx-route-badge[data-type="night"]) {
+		background: var(--route-night-color, #c6e8f5) !important;
+		color: #071119 !important;
+		-webkit-text-fill-color: #071119;
+	}
+
+	:is(
+			[data-route-tile-type="superloop"],
+			.dx-route-badge[data-type="superloop"],
+			[data-route-tile^="SL"]
+		) {
+		background: #fff !important;
+		color: #df2735 !important;
+		-webkit-text-fill-color: #df2735;
+	}
+
+	[data-route-tile-type="shuttle"] {
+		background: #0019a8 !important;
+		color: #fff !important;
+		-webkit-text-fill-color: #fff;
+	}
+
+	[data-route-tile-type="carnival"] {
+		background: #ff9823 !important;
+		color: #111 !important;
+		-webkit-text-fill-color: #111;
+	}
+}

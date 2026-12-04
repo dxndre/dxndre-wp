@@ -1,0 +1,438 @@
+// The immersive finder is intentionally isolated from other dashboard heroes.
+html[data-dxgym-theme] body.dxgym-page #dxgym-app {
+	.dxgym-hero--finder {
+		--finder-ink: #f6f4ec;
+		--finder-muted: #d5d6ce;
+		--finder-panel: rgb(16 23 22 / 78%);
+		--finder-line: rgb(246 244 236 / 42%);
+		display: flex;
+		flex-direction: column;
+		min-height: 100svh;
+		height: auto;
+		padding: calc(var(--workspace-bar-height, 80px) + 2rem) 1.25rem 6rem;
+		color: var(--finder-ink);
+		background: #0a1112;
+		overflow: visible;
+
+		&::after {
+			background: linear-gradient(
+				90deg,
+				rgb(5 12 14 / 97%) 0%,
+				rgb(5 12 14 / 90%) 40%,
+				rgb(5 12 14 / 35%) 100%
+			);
+		}
+
+		.dxgym-finder-layout {
+			position: relative;
+			z-index: 2;
+			width: 100%;
+		}
+
+		h1 {
+			margin: 0 0 1rem;
+			font-size: clamp(2.5rem, 5vw, 4.75rem);
+			line-height: 1.05;
+			color: var(--finder-ink);
+		}
+
+		.dxgym-finder-tagline {
+			margin: 0 0 1.75rem;
+			font-size: 1.15rem;
+			color: var(--finder-ink);
+		}
+
+		.dxgym-finder--immersive {
+			width: 100%;
+			max-width: none;
+			margin: 0;
+			padding: 0;
+			border: 0;
+			background: transparent;
+			box-shadow: none;
+		}
+
+		fieldset {
+			min-width: 0;
+			margin: 0;
+			padding: 0;
+			border: 0;
+		}
+
+		[hidden] {
+			display: none !important;
+		}
+
+		legend {
+			float: none;
+			width: 100%;
+			margin: 0 0 1.25rem;
+			font-size: clamp(1.5rem, 2.5vw, 2rem);
+			line-height: 1.2;
+			color: var(--finder-ink);
+
+			&:focus {
+				outline: none !important;
+			}
+		}
+
+		.dxgym-finder-progress {
+			display: flex;
+			width: min(100%, 26rem);
+			margin: 0 0 1.75rem;
+			padding: 0;
+			list-style: none;
+
+			li {
+				position: relative;
+				flex: 1;
+				padding-top: 1.75rem;
+				font-size: 0.9rem;
+				color: var(--finder-ink);
+
+				&::before {
+					position: absolute;
+					top: 0.55rem;
+					left: 0.6rem;
+					width: 100%;
+					height: 1px;
+					background: var(--finder-line);
+					content: "";
+				}
+
+				&:last-child::before {
+					display: none;
+				}
+
+				span {
+					position: absolute;
+					top: 0;
+					left: 0;
+					width: 1.15rem;
+					height: 1.15rem;
+					border: 1px solid currentcolor;
+					border-radius: 50%;
+					background: #101716;
+				}
+
+				&[aria-current],
+				&.is-complete {
+					color: #e8bf62;
+
+					span {
+						background: currentcolor;
+					}
+				}
+			}
+		}
+
+		.dxgym-finder-summary {
+			margin-bottom: 1rem;
+			color: var(--finder-muted);
+			font-size: 0.9rem;
+		}
+
+		.dxgym-finder-options {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.75rem;
+			margin: 0 0 1.5rem;
+
+			label {
+				min-width: 0;
+				margin: 0;
+				padding: 0.8rem;
+				border: 1px solid var(--finder-line);
+				background: var(--finder-panel);
+				color: var(--finder-ink);
+				font-size: 1rem;
+			}
+
+			select {
+				width: 100%;
+				min-width: 0;
+				margin-top: 0.5rem;
+				color: var(--finder-ink);
+				background-color: var(--finder-panel);
+				font-size: 1rem;
+			}
+		}
+
+		.dxgym-facility-tiles label {
+			display: grid;
+			grid-template-columns: 1.5rem minmax(0, 1fr) 1.25rem;
+			align-items: center;
+			gap: 0.65rem;
+			min-height: 4.25rem;
+			cursor: pointer;
+
+			input {
+				grid-column: 3;
+				grid-row: 1;
+				width: 1.25rem;
+				height: 1.25rem;
+				margin: 0;
+				accent-color: #e8bf62;
+			}
+
+			svg {
+				grid-column: 1;
+				grid-row: 1;
+				width: 1.5rem;
+				height: 1.5rem;
+			}
+
+			span {
+				grid-column: 2;
+				grid-row: 1;
+			}
+
+			&:has(input:checked) {
+				border-color: #e8bf62;
+				box-shadow: inset 0 0 0 1px #e8bf62;
+			}
+
+			&:has(input:focus-visible) {
+				outline: 2px solid #e8bf62;
+				outline-offset: 4px;
+			}
+		}
+
+		.dxgym-button {
+			min-height: 3rem;
+			margin: 0.5rem 0 0;
+			padding: 0.85rem 1.25rem;
+			color: var(--finder-ink);
+			background: var(--finder-panel);
+		}
+
+		.dxgym-finder-continue {
+			display: inline-flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 1.5rem;
+			min-width: 12rem;
+			color: #101410;
+			background: #e8bf62;
+		}
+
+		.dxgym-finder-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.75rem;
+		}
+
+		.dxgym-priority-section h3 {
+			margin: 1rem 0 0.75rem;
+			font-size: 0.85rem;
+			color: var(--finder-muted);
+		}
+
+		.dxgym-slideshow-controls {
+			position: relative;
+			inset: auto;
+			z-index: 2;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1.25rem;
+			width: 100%;
+			margin-top: auto;
+			padding-top: 2.5rem;
+			padding-bottom: 3rem;
+		}
+
+		.dxgym-slideshow-toggle {
+			background: var(--finder-panel);
+			border-color: var(--finder-line);
+		}
+
+		.dxgym-slideshow-credit,
+		.dxgym-slideshow-toggle {
+			position: static;
+			color: var(--finder-ink);
+			font-size: 0.85rem;
+		}
+
+		.dxgym-match-card--featured {
+			display: flex;
+			height: auto;
+			overflow: visible;
+			flex-direction: column;
+			min-height: 0;
+			margin: 1.25rem 0;
+			padding: 0;
+			border: 0;
+			background: transparent;
+
+			> img {
+				display: none;
+			}
+
+			.dxgym-match-score {
+				position: static;
+				align-self: flex-start;
+				max-width: 100%;
+				margin: 0 0 1rem;
+				padding: 0.5rem 0.75rem;
+				color: var(--finder-ink);
+				background: var(--finder-panel);
+			}
+
+			.dxgym-match-card__copy {
+				padding: 0;
+			}
+
+			.dxgym-match-heading {
+				display: block;
+			}
+
+			h2 {
+				margin: 0.5rem 0 1rem;
+				font-size: 2rem;
+			}
+
+			h2 a,
+			.dxgym-match-location {
+				color: var(--finder-ink);
+			}
+
+			.dxgym-match-hours {
+				display: inline-block;
+				margin: 0 0 1rem;
+				background: var(--finder-panel);
+				color: var(--finder-ink);
+			}
+
+			.dxgym-match-links {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				gap: 0.75rem;
+
+				a {
+					grid-column: auto;
+					min-width: 0;
+					color: var(--finder-ink);
+					background: var(--finder-panel);
+				}
+
+				.dxgym-match-review {
+					color: #101410;
+					background: #e8bf62;
+				}
+			}
+		}
+
+		@include media-breakpoint-up(
+			compact,
+			(
+				compact: 380px,
+			)
+		) {
+			.dxgym-facility-tiles {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		@include media-breakpoint-up(sm) {
+			.dxgym-finder-options,
+			.dxgym-match-card--featured .dxgym-match-links {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		@include media-breakpoint-up(lg) {
+			padding: calc(var(--workspace-bar-height, 80px) + 2.5rem) 2.5rem
+				2rem;
+
+			.dxgym-finder-layout {
+				max-width: min(48rem, 78%);
+			}
+
+			.dxgym-facility-tiles {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+		}
+
+		@include media-breakpoint-up(xl) {
+			&::after {
+				background: linear-gradient(
+					90deg,
+					rgb(5 12 14 / 96%) 0%,
+					rgb(5 12 14 / 87%) 42%,
+					rgb(5 12 14 / 8%) 100%
+				);
+			}
+
+			.dxgym-finder-layout {
+				max-width: min(48rem, 68%);
+			}
+		}
+	}
+
+	[data-finder-more][hidden] {
+		display: none;
+	}
+}
+
+html[data-dxgym-theme="light"] body.dxgym-page #dxgym-app .dxgym-hero--finder {
+	--finder-ink: #171e20;
+	--finder-muted: #394343;
+	--finder-panel: rgb(255 253 246 / 94%);
+	--finder-line: rgb(23 30 32 / 55%);
+
+	&::after {
+		background: linear-gradient(
+			90deg,
+			rgb(255 253 246 / 98%) 0%,
+			rgb(255 253 246 / 94%) 48%,
+			rgb(255 253 246 / 35%) 100%
+		);
+	}
+
+	.dxgym-eyebrow,
+	.dxgym-finder-progress li[aria-current],
+	.dxgym-finder-progress li.is-complete {
+		color: #725112;
+	}
+
+	.dxgym-finder-progress li span {
+		background: #fffdf6;
+	}
+
+	.dxgym-finder-progress li[aria-current] span,
+	.dxgym-finder-progress li.is-complete span {
+		background: #725112;
+	}
+}
+
+html[data-dxgym-theme="light"]
+	body.dxgym-page
+	#dxgym-app[data-current-view="finder"]
+	.dxgym-topbar {
+	background: #fffdf6;
+	color: #171e20;
+	:is(
+			.dxgym-breadcrumb,
+			.dxgym-breadcrumb > span:last-child,
+			.dxgym-topbar-note,
+			.dxgym-theme-toggle,
+			.dxgym-menu-toggle
+		) {
+		color: #171e20;
+	}
+
+	:is(.dxgym-theme-toggle, .dxgym-menu-toggle) {
+		background: #fffdf6;
+		border-color: #725112;
+	}
+}
+
+html[data-dxgym-theme]
+	body.dxgym-page
+	#dxgym-app
+	[data-finder-more]
+	.dxgym-match-card {
+	height: auto;
+}
