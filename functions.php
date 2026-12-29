@@ -854,13 +854,13 @@ add_action('template_redirect', function () {
 
 require_once get_template_directory() . '/inc/portal/redirects.php';
 
-error_log('ABOUT TO LOAD TICKETS FILE');
+
 require_once get_template_directory() . '/inc/portal/tickets.php';
-error_log('TICKETS FILE REQUIRED');
+
 
 // Client Portal Submission Handler
 
-error_log('DX HANDLER LOADED');
+
 
 add_action('admin_post_dx_submit_ticket', 'dx_handle_ticket_submission');
 add_action('admin_post_nopriv_dx_submit_ticket', 'dx_handle_ticket_submission');
@@ -1152,7 +1152,8 @@ add_shortcode('projects_marquee', function () {
 
   $projects = get_posts([
     'post_type'      => 'project',
-    'posts_per_page' => -1,
+    'posts_per_page' => 100,
+    'has_password' => false,
     'post_status'    => 'publish',
     'orderby'        => 'date',
     'order'          => 'DESC',
@@ -1167,19 +1168,11 @@ add_shortcode('projects_marquee', function () {
   <section class="projects-marquee">
     <div id="projects-track" class="marquee-track">
 
-      <?php foreach ($projects as $project): ?>
+      <?php foreach ($projects as $project): if (!dx_discovery_eligible($project)) continue; ?>
 
         <?php
-          // --- PROJECT TYPE (ACF SAFE HANDLING)
-          $type_field = get_field('project_type', $project->ID);
-
-          if (is_array($type_field)) {
-            $project_type = $type_field['label'] ?? $type_field['value'] ?? '';
-          } else {
-            $project_type = $type_field;
-          }
-
-          $project_type = strtoupper($project_type ?: 'FREELANCE');
+          $project_data = dxndre_portfolio_project_data($project);
+          $project_type = strtoupper($project_data['context_label']);
 
           // --- YEAR (fallback-safe)
           $year = get_the_date('Y', $project->ID);
@@ -1507,502 +1500,9 @@ function dx_gym_map_embed($url) {
 	return ['url' => 'https://www.google.com/maps?q=' . rawurlencode($search) . '&z=16&output=embed', 'precision' => 'search', 'label' => $search];
 }
 
+/** Backwards-compatible shortcode API; the league bundle is the only ranking source. */
 function dx_shortcode_gym_table($atts) {
-	$atts = shortcode_atts([
-		'chain' => '',
-		'limit' => -1,
-	], $atts, 'dx_gym_table');
-
-	$args = [
-		'post_type'      => 'gym-review',
-		'posts_per_page' => -1,
-		'post_status'    => 'publish',
-		'orderby'        => 'date',
-		'order'          => 'DESC',
-	];
-
-	if (!empty($atts['chain'])) {
-		$args['meta_query'] = [
-			[
-				'key'     => 'gym_chain',
-				'value'   => sanitize_text_field($atts['chain']),
-				'compare' => '=',
-			]
-		];
-	}
-
-	$q = new WP_Query($args);
- $visit_groups = [];
- foreach ($q->posts as $visit) $visit_groups[dx_gym_visit_root($visit->ID)][] = $visit;
- $visit_histories = [];
- $latest_posts = [];
- foreach ($visit_groups as $visits) {
-  usort($visits, function ($a, $b) {
-   $a_date = strtotime((string) get_field('visited_date', $a->ID)) ?: 0;
-   $b_date = strtotime((string) get_field('visited_date', $b->ID)) ?: 0;
-   return ($b_date <=> $a_date) ?: (strcmp($b->post_date, $a->post_date) ?: ($b->ID <=> $a->ID));
-  });
-  $latest = array_shift($visits);
-  $latest_posts[] = $latest;
-  $visit_histories[$latest->ID] = array_map(function ($visit) { return dx_gym_visit_snapshot($visit->ID); }, $visits);
- }
- if ((int) $atts['limit'] > 0) $latest_posts = array_slice($latest_posts, 0, (int) $atts['limit']);
- $q->posts = $latest_posts;
- $q->post_count = count($latest_posts);
-
-
-	$best_dl_score  = null;
-	$worst_dl_score = null;
-	$best_dl_id     = null;
-	$worst_dl_id    = null;
-
-	if ($q->have_posts()) {
-		foreach ($q->posts as $post_obj) {
-			$post_id = $post_obj->ID;
-			$chain   = get_field('gym_chain', $post_id);
-
-			if ($chain !== 'davidlloyds') {
-				continue;
-			}
-
-			$sGym   = dx_normalise_facility_score(get_field('score_gym', $post_id));
-			$sSwim  = dx_normalise_facility_score(get_field('score_swim', $post_id));
-			$sSpa   = dx_normalise_facility_score(get_field('score_spa', $post_id));
-			$sCafe  = dx_normalise_facility_score(get_field('score_cafe', $post_id));
-			$sClean = dx_normalise_facility_score(get_field('cleanliness_maintenance', $post_id));
-			$sPark  = dx_normalise_facility_score(get_field('parking', $post_id));
-
-			$overall = dx_calc_overall_score([
-				'gym'     => $sGym,
-				'swim'    => $sSwim,
-				'spa'     => $sSpa,
-				'cafe'    => $sCafe,
-				'clean'   => $sClean,
-				'parking' => $sPark,
-			]);
-
-			if ($overall === null) {
-				continue;
-			}
-
-			if ($best_dl_score === null || $overall > $best_dl_score) {
-				$best_dl_score = $overall;
-				$best_dl_id    = $post_id;
-			}
-
-			if ($worst_dl_score === null || $overall < $worst_dl_score) {
-				$worst_dl_score = $overall;
-				$worst_dl_id    = $post_id;
-			}
-		}
-	}
-
-	$category_winners = [
-		'gym'     => ['score' => null, 'ids' => []],
-		'swim'    => ['score' => null, 'ids' => []],
-		'spa'     => ['score' => null, 'ids' => []],
-		'cafe'    => ['score' => null, 'ids' => []],
-		'clean'   => ['score' => null, 'ids' => []],
-		'parking' => ['score' => null, 'ids' => []],
-	];
-
-	if ($q->have_posts()) {
-		foreach ($q->posts as $post_obj) {
-			$post_id = $post_obj->ID;
-
-			$scores = [
-				'gym'     => dx_normalise_facility_score(get_field('score_gym', $post_id)),
-				'swim'    => dx_normalise_facility_score(get_field('score_swim', $post_id)),
-				'spa'     => dx_normalise_facility_score(get_field('score_spa', $post_id)),
-				'cafe'    => dx_normalise_facility_score(get_field('score_cafe', $post_id)),
-				'clean'   => dx_normalise_facility_score(get_field('cleanliness_maintenance', $post_id)),
-				'parking' => dx_normalise_facility_score(get_field('parking', $post_id)),
-			];
-
-			foreach ($scores as $key => $score) {
-				if (!is_numeric($score)) {
-					continue;
-				}
-
-				// Gymbox's score describes a sauna, not a Spa Retreat.
-				if ($key === 'spa' && get_field('gym_chain', $post_id) === 'gymbox') continue;
-				if ($category_winners[$key]['score'] === null || $score > $category_winners[$key]['score']) {
-					$category_winners[$key]['score'] = $score;
-					$category_winners[$key]['ids'] = [$post_id];
-				} elseif ($score === $category_winners[$key]['score']) {
-					$category_winners[$key]['ids'][] = $post_id;
-				}
-			}
-		}
-	}
-
-	$chain_counts = [
-		'all'          => 0,
-		'davidlloyds'  => 0,
-		'puregym'      => 0,
-		'fitnessfirst' => 0,
-		'gymbox'       => 0,
-		'virginactive' => 0,
-		'bodyworks'    => 0,
-		'thegymgroup'  => 0,
-		'other'        => 0,
-	];
-
-	if ($q->have_posts()) {
-		foreach ($q->posts as $post_obj) {
-			$post_id = $post_obj->ID;
-			$chain   = get_field('gym_chain', $post_id);
-
-			$chain_counts['all']++;
-
-			if (isset($chain_counts[$chain])) {
-				$chain_counts[$chain]++;
-			} else {
-				$chain_counts['other']++;
-			}
-		}
-	}
-
-	ob_start();
-
-	if (!$q->have_posts()) {
-		echo '<p>No gym visits yet.</p>';
-		return ob_get_clean();
-	}
-
-	echo '<div class="gym-archive" data-gyms-archive>';
-	echo '<div class="league-loading" role="status" hidden>
-		<p>Loading gym reviews…</p>
-		<div class="league-loading-layout" aria-hidden="true">
-			<div class="league-loading-rows"><span></span><span></span><span></span><span></span><span></span></div>
-			<div class="league-loading-detail"><span></span><span></span><span></span></div>
-		</div>
-	</div>';
-	// Enable the placeholder early, with a fallback if the main bundle fails.
-	echo '<script>(function(){
-		const archive=document.currentScript.parentElement;
-		archive.classList.add("is-loading");
-		archive.setAttribute("aria-busy","true");
-		archive.querySelector(".league-loading").hidden=false;
-		window.setTimeout(function(){
-			archive.classList.remove("is-loading");
-			archive.removeAttribute("aria-busy");
-			archive.querySelector(".league-loading")?.remove();
-		},8000);
-	})();</script>';
-
-
-	echo '
-		<div class="filter-inputs">
-			<div class="gym-search">
-				<input type="search" placeholder="Search gyms…" aria-label="Search gyms" data-gym-search />
-			</div>
-
-			<div class="gym-filter-buttons">
-				<button class="is-active" data-chain="all">All (' . intval($chain_counts['all']) . ')</button>
-				<button data-chain="davidlloyds">David Lloyd (' . intval($chain_counts['davidlloyds']) . ')</button>
-				<button data-chain="puregym">PureGym (' . intval($chain_counts['puregym']) . ')</button>
-				<button data-chain="virginactive">Virgin Active (' . intval($chain_counts['virginactive']) . ')</button>
-				<button data-chain="bodyworks">Bodyworks Gym (' . intval($chain_counts['bodyworks']) . ')</button>
-				<button data-chain="thegymgroup">The Gym Group (' . intval($chain_counts['thegymgroup']) . ')</button>
-				<button data-chain="fitnessfirst">Fitness First (' . intval($chain_counts['fitnessfirst']) . ')</button>
-				<button data-chain="gymbox">Gymbox (' . intval($chain_counts['gymbox']) . ')</button>
-				<button data-chain="other">Other (' . intval($chain_counts['other']) . ')</button>
-			</div>
-
-			<div class="gym-controls">
-				<label class="gym-sort">
-					<span class="sr-only">Sort</span>
-					<select data-gym-sort aria-label="Sort gyms">
-						<option value="overall_desc">Best Rated</option>
-						<option value="overall_asc">Worst Rated</option>
-						<option value="date_desc">Visit date (Recent)</option>
-						<option value="date_asc">Visit date (Oldest)</option>
-						<option value="az">A–Z</option>
-						<option value="za">Z–A</option>
-					</select>
-				</label>
-
-				<div class="gym-view-toggle" role="group" aria-label="View toggle">
-					<button type="button" class="is-active" data-gym-view="cards">Cards</button>
-					<button type="button" data-gym-view="list">List</button>
-				</div>
-			</div>
-		</div>
-
-		<h2 class="gyms-state-title">
-			Showing <span data-gyms-state-title class="label">All</span> Gyms
-		</h2>
-
-		<div class="gyms-empty-state" hidden data-gyms-empty>
-			<h3>No Gyms Found</h3>
-			<span>Try adjusting your filters or search terms.</span>
-		</div>
-
-		<div class="dx-gym-compare-bar" data-gym-compare-bar hidden>
-			<div class="dx-gym-compare-bar__summary">
-				<strong><span data-gym-compare-count>0</span>/3</strong> gyms selected
-			</div>
-
-			<div class="dx-gym-compare-bar__selected" data-gym-compare-selected></div>
-
-			<div class="dx-gym-compare-bar__actions">
-				<button type="button" class="dx-gym-compare-bar__btn" data-gym-compare-trigger disabled>
-					Compare now
-				</button>
-
-				<button type="button" class="dx-gym-compare-bar__btn" data-gym-compare-share disabled>
-					Share comparison
-				</button>
-
-				<button type="button" class="dx-gym-compare-bar__clear" data-gym-compare-clear disabled>
-					Clear
-				</button>
-			</div>
-		</div>
-
-		<div class="dx-gym-compare-share-panel" data-gym-share-panel hidden>
-			<input 
-				type="text" 
-				readonly 
-				class="dx-gym-share-input" 
-				data-gym-share-input
-			/>
-
-			<button type="button" data-gym-share-copy>
-				Copy
-			</button>
-
-			<button type="button" data-gym-share-close>
-				✕
-			</button>
-
-			<span class="dx-gym-share-status" data-gym-share-status></span>
-		</div>
-
-		<section class="dx-gym-comparison" data-gym-comparison hidden>
-			<div class="dx-gym-comparison__header">
-				<div>
-					<pre class="headline">Comparison</pre>
-					<h2>Gym Comparison</h2>
-					<p>Compare up to 3 reviewed branches side by side.</p>
-				</div>
-
-				<div class="dx-gym-comparison__header-actions">
-					<button type="button" class="dx-gym-comparison__share" data-gym-compare-share disabled>
-						Share comparison
-					</button>
-					<button type="button" class="dx-gym-comparison__close" data-gym-compare-close>
-						Close
-					</button>
-				</div>
-			</div>
-
-			<div class="dx-gym-comparison__map-wrap">
-				<div class="dx-gym-comparison__map" data-gym-comparison-map hidden></div>
-			</div>
-
-			<div class="dx-gym-comparison__table-wrap" data-gym-comparison-table></div>
-		</section>
-
-	';
-
-	echo '<div class="dx-gyms-grid" data-gyms-grid>';
-
-	while ($q->have_posts()) {
-		$q->the_post();
-
-		$post_id   = get_the_ID();
-		$branch    = get_the_title();
-		$chain_val = get_field('gym_chain');
-		$chain_lbl = dx_gym_chain_label($chain_val);
-
-		$date_raw   = get_field('visited_date');
-		$visited    = '—';
-		$visited_ts = 0;
-
-		if (!empty($date_raw)) {
-			$ts = strtotime($date_raw);
-			if ($ts) {
-				$visited_ts = $ts;
-				$visited    = date_i18n('F Y', $ts);
-			}
-		}
-
-		$visit_type_val = get_field('visit_type');
-		$visit_type_lbl = dx_visit_type_label($visit_type_val);
-
-		$sGym   = dx_normalise_facility_score(get_field('score_gym', $post_id));
-		$sSwim  = dx_normalise_facility_score(get_field('score_swim', $post_id));
-		$sSpa   = dx_normalise_facility_score(get_field('score_spa', $post_id));
-		$sCafe  = dx_normalise_facility_score(get_field('score_cafe', $post_id));
-		$sClean = dx_normalise_facility_score(get_field('cleanliness_maintenance', $post_id));
-		$sPark  = dx_normalise_facility_score(get_field('parking', $post_id));
-
-		$overall = dx_calc_overall_score([
-			'gym'     => $sGym,
-			'swim'    => $sSwim,
-			'spa'     => $sSpa,
-			'cafe'    => $sCafe,
-			'clean'   => $sClean,
-			'parking' => $sPark,
-		]);
-
-		$overall_emoji = ($overall === null) ? '—' : dx_score_to_emoji($overall);
-
-		$badge_html = '';
-
-		if ($chain_val === 'davidlloyds' && $overall !== null) {
-			$current_id = get_the_ID();
-
-			if ($best_dl_id && $current_id === $best_dl_id) {
-				$badge_html = '<span class="dx-badge dx-badge--rank dx-badge--best">🏆 Best Overall</span>';
-			} elseif ($worst_dl_id && $current_id === $worst_dl_id) {
-				$badge_html = '<span class="dx-badge dx-badge--rank dx-badge--worst">💩 Worst Overall</span>';
-			}
-		}
-
-		$category_badges = [];
-
-		if (in_array(get_the_ID(), $category_winners['gym']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">🏋️ Best Gym</span>';
-		}
-		if (in_array(get_the_ID(), $category_winners['swim']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">🏊 Best Wetside</span>';
-		}
-		if (in_array(get_the_ID(), $category_winners['spa']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">💎 Best Spa</span>';
-		}
-		if (in_array(get_the_ID(), $category_winners['cafe']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">☕ Best Work Area</span>';
-		}
-		if (in_array(get_the_ID(), $category_winners['clean']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">🧼 Cleanest</span>';
-		}
-		if (in_array(get_the_ID(), $category_winners['parking']['ids'], true)) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category">🚗 Best Parking</span>';
-		}
-
-		foreach (dx_gym_review_badges(['gym' => $sGym, 'spa' => $sSpa], $overall, $chain_val) as $review_badge) {
-			$category_badges[] = '<span class="dx-badge dx-badge--category dx-badge--excellence" data-badge="' . esc_attr($review_badge['key']) . '" title="' . esc_attr($review_badge['criterion']) . '">' . esc_html($review_badge['label']) . '</span>';
-		}
-
-		$category_badges_html = implode('', $category_badges);
-		$notes                = (string) get_field('notes');
-		$location_text        = trim((string) get_field('gym_location'));
-		$maps_url             = trim((string) get_field('google_maps_url'));
-		$coords               = dx_gym_map_coordinates($maps_url);
-		$gym_lat              = $coords['lat'];
-		$gym_lng              = $coords['lng'];
-
-		$search_blob = strtolower(trim($branch . ' ' . $chain_lbl . ' ' . $visited . ' ' . $location_text . ' ' . $notes));
-
-		echo '
-			<article
-				class="dx-gym-card"
-				data-gym-card
-                data-visit-history="' . esc_attr(wp_json_encode($visit_histories[$post_id] ?? [])) . '"
-				data-gym-id="' . esc_attr($post_id) . '"
-				data-chain="' . esc_attr($chain_val ?: 'unknown') . '"
-				data-chain-label="' . esc_attr($chain_lbl) . '"
-				data-search="' . esc_attr($search_blob) . '"
-				data-branch="' . esc_attr(strtolower($branch)) . '"
-				data-branch-label="' . esc_attr($branch) . '"
-				data-maps-url="' . esc_url($maps_url) . '"
-				data-featured-image="' . esc_url(get_the_post_thumbnail_url($post_id, 'large') ?: '') . '"
-				data-link="' . esc_url(get_permalink()) . '"
-				data-visited-ts="' . esc_attr($visited_ts) . '"
-				data-visited-label="' . esc_attr($visited) . '"
-				data-overall="' . esc_attr($overall !== null ? number_format($overall, 2, '.', '') : -1) . '"
-				data-overall-label="' . esc_attr($overall !== null ? number_format($overall * 10, 1, '.', '') . '%' : 'No rating') . '"
-				data-score-states="' . esc_attr(wp_json_encode(['gym' => $sGym, 'swim' => $sSwim, 'spa' => $sSpa, 'cafe' => $sCafe, 'clean' => $sClean, 'parking' => $sPark])) . '"
-				data-gym-score="' . esc_attr(is_numeric($sGym) ? $sGym : '') . '"
-				data-swim-score="' . esc_attr(is_numeric($sSwim) ? $sSwim : '') . '"
-				data-spa-score="' . esc_attr(is_numeric($sSpa) ? $sSpa : '') . '"
-				data-cafe-score="' . esc_attr(is_numeric($sCafe) ? $sCafe : '') . '"
-				data-clean-score="' . esc_attr(is_numeric($sClean) ? $sClean : '') . '"
-				data-parking-score="' . esc_attr(is_numeric($sPark) ? $sPark : '') . '"
-				data-membership="' . esc_attr($visit_type_lbl ?: '—') . '"
-				data-lat="' . esc_attr($gym_lat) . '"
-				data-lng="' . esc_attr($gym_lng) . '"
-			>
-
-				<div class="dx-gym-card__header">
-					<h3 class="dx-gym-card__branch">
-						<a href="' . esc_url(get_permalink()) . '">' . esc_html($branch) . '</a>
-					</h3>
-					' . ($location_text
-						? '<div class="dx-gym-card__subtitle">' .
-							($maps_url
-								? '📍<a href="' . esc_url($maps_url) . '" target="_blank" rel="noopener noreferrer"> ' . esc_html($location_text) . '</a>'
-								: ' ' . esc_html($location_text)
-							) .
-						'</div>'
-						: ''
-					) . '
-
-					<div class="dx-gym-card__meta">
-						<span class="dx-badge dx-badge--chain">' . esc_html($chain_lbl) . '</span>
-						<span class="dx-badge dx-badge--date">' . esc_html($visited) . '</span>
-						' . $badge_html . '
-						' . $category_badges_html . '
-						' . (
-							$chain_val === 'davidlloyds' && $visit_type_val && $visit_type_val !== 'didnt_use'
-							? '<span class="dx-badge dx-badge--membership">' . esc_html($visit_type_lbl) . '</span>'
-							: ''
-						) . '
-
-						<span class="dx-badge dx-badge--overall ' . esc_attr(dx_overall_score_class($overall)) . '" ' . ($overall !== null ? 'data-score="' . esc_attr(number_format($overall, 1, '.', '')) . '"' : 'data-score="na"') . '>
-							<span class="emoji">' . esc_html($overall_emoji) . '</span>
-							<span class="text">' . (
-								$overall !== null
-								? esc_html(number_format($overall * 10, 1, '.', '')) . '%'
-								: 'No rating'
-							) . '</span>
-						</span>
-					</div>
-				</div>
-
-				<div class="dx-gym-card__actions">
-					<button type="button" class="dx-gym-card__compare" data-gym-compare-toggle aria-pressed="false">
-						<span class="label-add">Add to compare</span>
-						<span class="label-remove">Remove</span>
-					</button>
-				</div>
-
-				<div class="dx-gym-card__scores">
-					' . dx_render_facility_score_block('Gym', get_field('score_gym')) . '
-					' . dx_render_facility_score_block('Swimming & Wetside Facilities', get_field('score_swim')) . '
-					' . dx_render_facility_score_block($chain_val === 'gymbox' ? 'Sauna Facilities' : 'Spa Retreat', get_field('score_spa')) . '
-					' . dx_render_facility_score_block($chain_val === 'davidlloyds' ? 'Clubroom' : 'Café & Work Area', get_field('score_cafe')) . '
-					' . dx_render_facility_score_block('Cleanliness & Maintenance', get_field('cleanliness_maintenance')) . '
-					' . dx_render_facility_score_block('Parking', get_field('parking')) . '
-				</div>
-
-				<div class="dx-notes">
-					<button class="dx-notes__toggle" type="button" data-notes-toggle aria-expanded="false">
-						Expand Notes
-						<span class="chev" aria-hidden="true">▾</span>
-					</button>
-
-					<div class="dx-notes__panel" data-notes-panel>
-						' . ($notes ? wp_kses_post(nl2br(esc_html($notes))) : '<span class="dx-notes__empty">No notes for this visit.</span>') . '
-					</div>
-				</div>
-			</article>';
-	}
-
-	echo '</div>';
-
-	echo '
-		<div class="gym-pagination">
-			<button type="button" data-gyms-load-more>Load more</button>
-		</div>
-	';
-
-	echo '</div>';
-
-	return ob_get_clean();
+	return dxgym_quick_rankings($atts);
 }
 add_shortcode('dx_gym_table', 'dx_shortcode_gym_table');
 
@@ -2670,7 +2170,7 @@ add_action( 'init', function () {
 
 add_filter( 'the_content', function ( $content ) {
 	if ( is_page( 'portfolio' ) && in_the_loop() && is_main_query() && get_page_by_path( 'apps' ) ) {
-		$content .= '<section class="dx-app-entry" aria-labelledby="portfolio-apps-title"><div class="dx-app-entry__inner container"><div><h2 id="portfolio-apps-title">Apps</h2><p>A new app is in development.</p><a class="dx-cta dx-cta--outline" href="' . esc_url( home_url( '/apps/' ) ) . '">Coming soon <span aria-hidden="true">↗︎</span></a></div><div class="dx-app-teaser__art" aria-hidden="true"><span></span><span></span><span></span></div></div></section>';
+		if (function_exists('dx_apps_portfolio_cards')) $content .= dx_apps_portfolio_cards();
 	}
 	return $content;
 }, 25 );
@@ -2680,3 +2180,36 @@ require_once get_template_directory() . '/inc/journey-engine.php';
 require_once get_theme_file_path("inc/contact-protection.php");
 
 require_once get_theme_file_path("inc/gallery-loading.php");
+
+require_once __DIR__ . '/inc/public-discovery.php';
+
+require_once __DIR__ . '/inc/public-request-protection.php';
+
+require_once __DIR__ . "/inc/product-showcases.php";
+
+require_once __DIR__ . "/inc/component-playground.php";
+
+require_once __DIR__ . "/inc/n118-readiness.php";
+
+add_action('wp_enqueue_scripts', function () {
+	wp_enqueue_script('dx-hire-industries', get_theme_file_uri('/assets/hire-industries.js'), [], filemtime(get_theme_file_path('/assets/hire-industries.js')), true);
+});
+
+require_once __DIR__ . "/inc/project-media.php";
+
+require_once get_theme_file_path('/inc/contact-layout.php');
+
+require_once get_theme_file_path('/inc/coaching-booking.php');
+
+require_once get_theme_file_path('/inc/app-ecosystem.php');
+
+// Include the public Apps marketplace in the main navigation without duplicating editor entries.
+add_filter('wp_nav_menu_objects', function($items,$args){
+ if(($args->theme_location??'')!=='main-menu')return $items;
+ foreach($items as $item)if(untrailingslashit(wp_parse_url($item->url,PHP_URL_PATH))==='/apps')return $items;
+ $item=new stdClass();$item->ID=-924;$item->db_id=0;$item->menu_item_parent=0;$item->object_id=0;$item->object='custom';$item->type='custom';$item->type_label='Custom Link';$item->title='Apps';$item->url=home_url('/apps/');$item->target='';$item->attr_title='';$item->description='';$item->classes=['menu-item','menu-item-apps'];$item->xfn='';$item->current=is_page('apps');$item->current_item_ancestor=false;$item->current_item_parent=false;
+ array_splice($items,min(5,count($items)),0,[$item]);return $items;
+},35,2);
+
+require_once get_theme_file_path('/inc/site-december-polish.php');
+require_once get_theme_file_path('/inc/financing.php');

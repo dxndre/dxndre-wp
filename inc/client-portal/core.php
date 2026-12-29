@@ -344,10 +344,9 @@ add_action('save_post', function($id,$post) {
     }
     $start=sanitize_text_field(wp_unslash($_POST['dxcp_start']??'')); $end=sanitize_text_field(wp_unslash($_POST['dxcp_end']??''));
     if (!dxcp_session_timestamp($start) || !dxcp_session_timestamp($end) || dxcp_session_timestamp($end)<=dxcp_session_timestamp($start)) { dxcp_admin_error('Add valid London start and end times. The end must be after the start. Previous session times were retained.'); return; }
-    update_post_meta($id,'_dxcp_start',$start); update_post_meta($id,'_dxcp_end',$end);
-    update_post_meta($id,'_dxcp_location',mb_substr(sanitize_text_field(wp_unslash($_POST['dxcp_location']??'')),0,250));
-    update_post_meta($id,'_dxcp_join_url',dxcp_safe_url(wp_unslash($_POST['dxcp_join_url']??'')));
-    $status=sanitize_key($_POST['dxcp_status']??'scheduled'); update_post_meta($id,'_dxcp_status',in_array($status,['pending','scheduled','completed','cancelled'],true)?$status:'scheduled');
+    $status=sanitize_key($_POST['dxcp_status']??'scheduled');
+    $result=dx_n118_save_calendar_entry($id,$start,$end,in_array($status,['pending','scheduled','completed','cancelled'],true)?$status:'scheduled',mb_substr(sanitize_text_field(wp_unslash($_POST['dxcp_location']??'')),0,250),dxcp_safe_url(wp_unslash($_POST['dxcp_join_url']??'')));
+    if(is_wp_error($result))dxcp_admin_error($result->get_error_message().' Previous session times were retained.');
 },10,2);
 
 add_action('before_delete_post', function($id) {

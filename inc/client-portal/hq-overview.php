@@ -95,7 +95,7 @@ $cards = array(
 	array( 'Quotations awaiting approval', number_format_i18n( $report['pending_quotation_count'] ?? dxbs_overview()['pending_quotations'] ), 'quotations', 'journey', 'Current and unanswered' ),
 	array( 'Active projects', number_format_i18n( $project_counts['active'] ), 'projects', 'drive', 'Current workspaces' ),
 	array( 'Open support tickets', number_format_i18n( $open_tickets ), 'support', 'support', 'Unresolved conversations' ),
-	array( 'Verified revenue', dxcp_money( $report['revenue_received_minor'] ?? 0 ), 'payments', 'check', 'Funds confirmed in the bank' ),
+	array( 'Invoice-covered receipts', dxcp_money( $report['revenue_received_minor'] ?? 0 ), 'payments', 'check', 'Verified funds, excluding client credit' ),
 	array( 'Overdue invoices', number_format_i18n( $report['overdue_invoice_count'] ?? 0 ), 'invoices', 'sessions', dxcp_money( $report['overdue_minor'] ?? 0 ) . ' past due', array( 'status' => 'overdue' ) ),
 );
 $actions = array(
@@ -107,19 +107,7 @@ $actions = array(
 	'Open support ticket' => dxcp_business_url( 'support' ) . '#dxhq-new-support',
 	'Create task' => dxcp_business_url( 'tasks', array( 'new_task' => 1 ) ),
 );
-$money_rows = static function ( $values ) {
-	if ( ! $values ) {
-		echo '<p class="dxcp-muted">No verified funds in this period.</p>';
-		return;
-	}
-	$maximum = max( 1, max( $values ) );
-	foreach ( $values as $label => $amount ) : ?>
-		<div class="dxhq-chart-row">
-			<div><span><?php echo esc_html( $label ); ?></span><strong><?php echo esc_html( dxcp_money( $amount ) ); ?></strong></div>
-			<meter value="<?php echo esc_attr( max( 0, $amount ) ); ?>" max="<?php echo esc_attr( $maximum ); ?>" aria-hidden="true"></meter>
-		</div>
-	<?php endforeach;
-};
+$money_rows = 'dxcp_money_chart_rows';
 $monthly = array();
 foreach ( array_slice( $report['monthly'] ?? array(), -12 ) as $month ) {
 	$date = DateTimeImmutable::createFromFormat( '!Y-m', $month['month'] );

@@ -125,6 +125,7 @@ if ( isset( $metadata['commits'] ) && is_int( $metadata['commits'] ) ) {
 				<div><dt>Assets last built</dt><dd><time datetime="<?php echo esc_attr( $metadata['builtAt'] ); ?>"><?php echo esc_html( wp_date( 'j F Y', strtotime( $metadata['builtAt'] ) ) ); ?></time></dd></div>
 			<?php endif; ?>
 		</dl>
+		<section class="dx-stats-sitemap"><h2>Website sitemap</h2><p>Explore a complete, organised directory of publicly accessible pages and content across DXNDRE.CO.UK.</p><a href="<?php echo esc_url(home_url('/sitemap/')); ?>">Explore the sitemap — <?php echo esc_html(count(dx_public_destinations())); ?> destinations</a></section>
 		<?php if ( $screenshot ) : ?>
 			<figure>
 				<img src="<?php echo esc_url( $screenshot ); ?>" alt="Preview of the DXNDRE WordPress theme">

@@ -13,7 +13,7 @@ add_shortcode('dx_home_paths', function () {
 	$visuals = [
 		'client' => ($service ? get_the_post_thumbnail_url($service, 'large') : '') ?: get_theme_file_uri('/assets/img/calculator-copper.webp'),
 		'hiring' => get_theme_file_uri('/assets/img/home-intent-hiring-portrait.webp'),
-		'exploring' => get_theme_file_uri('/assets/img/home-intent-exploring-lossless.webp'),
+		'exploring' => get_theme_file_uri('/assets/img/menu-bus.webp'),
 		'fitness' => get_theme_file_uri('/assets/img/n118-gym-mirrors.webp'),
 	];
 	ob_start(); ?>
@@ -25,7 +25,7 @@ add_shortcode('dx_home_paths', function () {
 				<a href="<?php echo esc_url(add_query_arg('journey', $key, home_url('/'))); ?>" data-home-journey="<?php echo esc_attr($key); ?>" data-intent-key="<?php echo esc_attr($key); ?>"><span><?php echo esc_html($journey[1]); ?></span><strong><?php echo esc_html($journey[0]); ?></strong><span aria-hidden="true">↗</span></a>
 			<?php endforeach; ?>
 		</nav>
-		<p class="dx-home-paths__note">The same homepage, with a starting point that suits you. Everything is still here to explore.</p>
+		<?php echo dx_discovery_section_links(['Fitness','Buses','Photography','Apps and digital products']); ?><p class="dx-home-paths__note">The same homepage, with a starting point that suits you. Everything is still here to explore.</p>
 		<p class="screen-reader-text" aria-live="polite" aria-atomic="true" data-home-journey-status></p>
 		<details class="dx-home-journey-switcher" data-home-switcher hidden>
 			<summary><small>Your experience</small><strong data-home-current>Original homepage</strong><span>Change</span></summary>
@@ -38,6 +38,19 @@ add_shortcode('dx_home_paths', function () {
 				<button type="button" data-home-original>View original homepage <span aria-hidden="true">↶</span></button>
 			</div>
 		</details>
+	</section>
+	<section class="dx-journey-hero" data-home-journey-hero hidden aria-label="Your selected journey">
+	<?php $hero_copy = [
+		'client'=>['Design / Development','Your next idea.','Built with care.','Considered design, WordPress and development for the next chapter of your business.','Explore services','/services/'],
+		'hiring'=>['Experience / Collaboration','Good work starts','with the right people.','Explore my experience, the work behind it and what I can bring to your team.','Explore my experience','/cv/'],
+		'fitness'=>['Fitness / N118','Train with intent.','Grow with confidence.','Follow my fitness journey, explore the Gym League and discover what’s taking shape at N118 Fitness. Coaching is coming soon.','Explore fitness','/fitness/'],
+		'exploring'=>['One person / Different perspectives','Curiosity brings','us somewhere new.','Buses, photography, fitness and the digital work in between. Choose a direction and see where it leads.','Explore the stories','/about/'],
+	]; foreach($hero_copy as $key=>$copy): ?>
+		<div class="dx-journey-hero__scene" data-journey-hero-scene="<?php echo esc_attr($key); ?>" hidden>
+			<div class="dx-journey-hero__art" aria-hidden="true" data-journey-hero-image="<?php echo esc_url(get_theme_file_uri('/assets/img/'.['client'=>'sideshot2-illustrated.webp','hiring'=>'home-intent-hiring-portrait.webp','fitness'=>'fitness-repaired.webp','exploring'=>'menu-bus.webp'][$key])); ?>"></div>
+			<div class="dx-journey-hero__copy"><p class="dx-eyebrow"><?php echo esc_html($copy[0]); ?></p><h2><?php echo esc_html($copy[1]); ?><br><span><?php echo esc_html($copy[2]); ?></span></h2><p><?php echo esc_html($copy[3]); ?></p><div class="dx-journey-hero__actions"><a class="dx-cta" href="<?php echo esc_url(home_url($copy[5])); ?>"><?php echo esc_html($copy[4]); ?> <span aria-hidden="true">↗</span></a><a class="dx-journey-hero__next" data-journey-next href="#">Continue this journey <span aria-hidden="true">↓</span></a></div></div>
+		</div>
+	<?php endforeach; ?>
 	</section>
 	<?php return ob_get_clean();
 });

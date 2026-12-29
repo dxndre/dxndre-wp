@@ -40,6 +40,7 @@ function dxndre_receive_project_enquiry() {
  $timings = ['No rush — 12+ weeks','Standard — 5–12 weeks','Priority — 1–4 weeks','Urgent — under 7 days','As soon as possible','Within 1–3 months','Within 3–6 months','Just exploring','Not sure yet'];
  if (!isset($services[$data['service']]) || !trim($data['brief']) || strlen($data['brief']) > 20000 || !trim($data['name']) || strlen($data['name']) > 600 || !is_email($data['email']) || !in_array($data['budget'], $budgets, true) || !in_array($data['timing'], $timings, true)) wp_send_json_error(['message' => 'Please check your service, project details and email address.'], 422);
  if ($data['website'] && (!filter_var($data['website'], FILTER_VALIDATE_URL) || !in_array(wp_parse_url($data['website'], PHP_URL_SCHEME), ['http','https'], true))) wp_send_json_error(['message' => 'Please use a complete website address beginning with https://.'], 422);
+ if($data['service']==='fitness'&&function_exists('dx_n118_feature_available')&&!dx_n118_feature_available('enquiries'))wp_send_json_error(['message'=>'Coaching enquiries are currently closed.'],403);
  $rate_key = 'dx_enquiry_' . hash_hmac('sha256', $_SERVER['REMOTE_ADDR'] ?? '', wp_salt());
  if ((int) get_transient($rate_key) >= 5) wp_send_json_error(['message' => 'Several enquiries have just been received. Please try again later.'], 429);
  if ($data['service'] === 'photography') {
@@ -55,8 +56,16 @@ function dxndre_receive_project_enquiry() {
  $id = wp_insert_post(['post_type' => 'project-enquiry', 'post_status' => 'private', 'post_title' => $data['name'] . ' — ' . $services[$data['service']][0], 'post_content' => $body], true);
  if (is_wp_error($id)) wp_send_json_error(['message' => 'Your enquiry could not be saved. Please try again.'], 500);
  set_transient($rate_key, (int) get_transient($rate_key) + 1, HOUR_IN_SECONDS);
- $sent = wp_mail(get_option('admin_email'), 'New project enquiry #' . $id, $body, ['Reply-To: ' . sanitize_email($data['email'])]);
- update_post_meta($id, '_notification_sent', $sent ? 'yes' : 'no');
+ if(function_exists('dxbs_notify')){
+  $recipient=dxbs_notification_recipient('enquiry',$id,'owner');
+  $job=dxbs_notify('enquiry_received','enquiry',$id,'enquiry-'.$id,$recipient,['audience'=>'owner','reference'=>'#'.$id,'link'=>admin_url('post.php?post='.$id.'&action=edit')]);
+  update_post_meta($id,'_notification_job',is_int($job)?$job:0);
+  update_post_meta($id,'_notification_sent','queued');
+ }else{
+  // The saved private enquiry remains available even without the optional business service.
+  update_post_meta($id,'_notification_sent','requires_review');
+ }
+
  wp_send_json_success(['message' => 'Your enquiry has been received.']);
 }
 add_action('wp_ajax_dx_project_enquiry', 'dxndre_receive_project_enquiry');

@@ -33,6 +33,8 @@ add_shortcode('dx_recruiter_room',function(){
 
 add_filter('the_password_form', function ($form, $post, $invalid_password = '') {
  if (!$post || $post->post_name !== 'recruiter-room') return $form;
+ // WordPress normally detects failure from the same-page referrer; modal submissions come from another page.
+ if(($_GET['access_attempt']??'')==='1'&&isset($_COOKIE['wp-postpass_'.COOKIEHASH])&&post_password_required($post))$invalid_password='Incorrect password';
  $field_id = 'dx-recruiter-password-' . $post->ID;
  $help_id = $field_id . '-help';
  $error_id = $field_id . '-error';
@@ -53,9 +55,9 @@ add_filter('the_password_form', function ($form, $post, $invalid_password = '') 
      <input type="hidden" name="redirect_to" value="<?php echo esc_url(home_url('/recruiter-room/')); ?>">
      <label for="<?php echo esc_attr($field_id); ?>">Access password</label>
      <?php if ($invalid_password) : ?>
-      <p id="<?php echo esc_attr($error_id); ?>" class="dx-private-gate__error" role="alert"><?php echo esc_html($invalid_password); ?> Please try again or get in touch for access.</p>
+      <p id="<?php echo esc_attr($error_id); ?>" class="dx-private-gate__error screen-reader-text" role="alert"><span aria-hidden="true">!</span> Incorrect password. Please try again.</p>
      <?php endif; ?>
-     <input type="password" name="post_password" id="<?php echo esc_attr($field_id); ?>" autocomplete="current-password" maxlength="255" spellcheck="false" required aria-describedby="<?php echo esc_attr($description); ?>"<?php if ($invalid_password) echo ' aria-invalid="true"'; ?> placeholder="Enter your access password">
+     <input type="password" name="post_password" id="<?php echo esc_attr($field_id); ?>" autocomplete="current-password" maxlength="255" spellcheck="false" required aria-describedby="<?php echo esc_attr($description); ?>"<?php if ($invalid_password) echo ' aria-invalid="true"'; ?> placeholder="<?php echo esc_attr($invalid_password ? 'Incorrect password. Please try again.' : 'Enter your access password'); ?>">
      <button type="submit" class="dx-cta dx-private-gate__submit">Explore private portfolio <span aria-hidden="true">↗</span></button>
     </form>
     <p class="dx-private-gate__contact">Need access? <a href="<?php echo esc_url(home_url('/contact/')); ?>">Start a conversation <span aria-hidden="true">↗</span></a></p>

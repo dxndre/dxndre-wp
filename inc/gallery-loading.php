@@ -9,7 +9,7 @@ function dx_gallery_dimensions($id) {
 function dx_gallery_placeholder() { return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/%3E'; }
 add_filter('wp_get_attachment_image_attributes', static function ($attributes, $attachment, $size) {
 	if (!(is_page([555,1576]) || is_singular('gym-review')) || ($attributes['loading'] ?? '') === 'eager') return $attributes;
-	$attributes['data-photo-thumb'] = wp_get_attachment_image_url($attachment->ID, 'thumbnail');
+	$attributes['data-photo-thumb'] = wp_get_attachment_image_url($attachment->ID, 'medium');
 	$attributes['data-photo-large'] = wp_get_attachment_image_url($attachment->ID, 'large');
 	$attributes['data-photo-medium'] = $attributes['data-photo-large'];
 	[$width,$height] = dx_gallery_dimensions($attachment->ID);
@@ -28,7 +28,7 @@ add_filter('the_content', static function ($content) {
 		if (!preg_match('/\bwp-image-(\d+)\b/', (string)$html->get_attribute('class'), $match)) continue;
 		if ($html->get_attribute('loading') === 'eager') continue;
 		$id = (int)$match[1];
-		$html->set_attribute('data-photo-thumb', wp_get_attachment_image_url($id,'thumbnail'));
+		$html->set_attribute('data-photo-thumb', wp_get_attachment_image_url($id,'medium'));
 		$html->set_attribute('data-photo-large', wp_get_attachment_image_url($id,'large'));
 		$html->set_attribute('data-photo-medium', wp_get_attachment_image_url($id,'large'));
 		[$width,$height] = dx_gallery_dimensions($id);

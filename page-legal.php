@@ -15,7 +15,7 @@ $legal_tone = is_page( 'cookie-policy-uk' ) ? 'cookies' : ( is_page( 'terms-of-s
 <div id="post-<?php the_ID(); ?>" <?php post_class( 'content dx-legal-page' ); ?> data-legal-tone="<?php echo esc_attr( $legal_tone ); ?>">
 	<div class="container">
 		<div class="legal-banner dx-services-intro"><p class="dx-eyebrow">The details / Clear &amp; considered</p>
-			<h1 class="entry-title"><?php the_title(); ?></h1><p><?php echo is_page('terms-of-service') ? 'Clear terms. Considered collaboration.' : ( is_page('cookie-policy-uk') ? 'Your choices. Clearly explained.' : 'Your information, handled with care.' ); ?></p>
+			<h1 class="entry-title"><?php the_title(); ?></h1><p><?php echo is_page('sitemap') ? 'Explore DXNDRE.CO.UK. Browse the website’s pages, projects, services, digital experiences and published content from one central location.' : (is_page('terms-of-service') ? 'Clear terms. Considered collaboration.' : ( is_page('cookie-policy-uk') ? 'Your choices. Clearly explained.' : 'Your information, handled with care.' )); ?></p>
 		</div>
 		<div class="dx-legal-views" data-legal-views hidden>
 			<div class="dx-legal-views__choices" role="group" aria-label="Reading view">

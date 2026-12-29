@@ -160,13 +160,21 @@ function dxcp_billing_quote_finalized($ref, $state, $is_new = false) {
     if (!$ref) return;
     dxcp_billing_invalidate_quote($ref);
     dxcp_billing_remember_guest_estimate($ref);
-    if (!$is_new || !is_user_logged_in() || current_user_can('manage_options') || dxcp_quote_assignment($ref)) return;
+    if (!is_user_logged_in() || current_user_can('manage_options') || dxcp_quote_assignment($ref)) return;
     $owner = get_current_user_id();
     $lock = 'dxcp_quote_create_' . hash('sha256', $ref);
-    if (!add_option($lock, time(), '', false)) return;
+    if (!add_option($lock, time(), '', false)) {
+        global $wpdb;
+        $previous=get_option($lock);
+        if(!is_numeric($previous)||(int)$previous>time()-600)return;
+        $deleted=$wpdb->query($wpdb->prepare("DELETE FROM {$wpdb->options} WHERE option_name=%s AND option_value=%s",$lock,(string)$previous));
+        wp_cache_delete($lock,'options');
+        if($deleted!==1||!add_option($lock,time(),'',false))return;
+    }
     $source_service = sanitize_key($state['service'] ?? 'digital');
     $service = $source_service === 'photography' ? 'photography' : ($source_service === 'retainer' ? 'support' : 'digital');
-    $project = wp_insert_post(['post_type'=>'dxcp_project', 'post_status'=>'private', 'post_author'=>$owner, 'post_title'=>'Project ' . $ref, 'meta_input'=>['_dxcp_client_id'=>$owner, '_dxcp_service'=>$service, '_dxcp_phase'=>'quotation', '_dxcp_quote_ref'=>$ref]], true);
+    $recover=get_posts(['post_type'=>'dxcp_project','post_status'=>'private','author'=>$owner,'fields'=>'ids','posts_per_page'=>1,'meta_query'=>[['key'=>'_dxcp_quote_ref','value'=>$ref],['key'=>'_dxcp_client_id','value'=>$owner]]]);
+    $project = $recover ? (int)$recover[0] : wp_insert_post(['post_type'=>'dxcp_project', 'post_status'=>'private', 'post_author'=>$owner, 'post_title'=>'Project ' . $ref, 'meta_input'=>['_dxcp_client_id'=>$owner, '_dxcp_service'=>$service, '_dxcp_phase'=>'quotation', '_dxcp_quote_ref'=>$ref]], true);
     if (!is_wp_error($project)) {
         $attached = dxcp_billing_attach_quote($ref, $project, $owner);
         if (is_wp_error($attached)) wp_delete_post($project, true);

@@ -22,6 +22,12 @@ add_action('wp_head', function () {
  <?php
 });
 
+// Critical photography masking is present before image pixels or slideshow code arrive.
+add_action('wp_head', function () {
+ if(is_admin())return;
+ echo '<style>.dx-photo-hero{isolation:isolate}.dx-photo-hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,#080b0bf0 0%,#080b0b85 55%,#080b0b30),linear-gradient(0deg,#080b0b 0%,transparent 55%),radial-gradient(ellipse at center,transparent 30%,#080b0b99 100%)}.dx-photo-hero>:not(.dx-page-hero-art){position:relative;z-index:1}.dx-photo-hero>.dx-photo-orbit,.dx-photo-hero>.dx-photo-pause{position:absolute}</style>';
+}, 2);
+
 // Add choices at runtime too, including installations whose ACF fields live in the database.
 add_filter('acf/load_field/name=manufacturer', function ($field) {
  $field['choices']['mcv']='MCV'; $field['choices']['irizar']='Irizar'; return $field;
@@ -65,3 +71,23 @@ add_filter('the_content',function($content){if(is_page('prove-you-are-human'))re
 add_filter('the_content', static function ($content) {
  return str_replace('Explore the gym league', 'Explore the Gym League', $content);
 }, 30);
+
+// Reuse supplied model artwork in live fleet cards; never substitute another model.
+add_action('wp_enqueue_scripts', function () {
+ if (!is_page('buses') && !(function_exists('dxb_is_route_dashboard') && dxb_is_route_dashboard())) return;
+ $images=[];
+ foreach(get_posts(['post_type'=>'bus','post_status'=>'publish','has_password'=>false,'numberposts'=>-1]) as $model) {
+  $names=[get_the_title($model)];
+  if(function_exists('get_field'))$names[]=get_field('bus_model',$model->ID);
+  $attachment=get_post_thumbnail_id($model);
+  if(!$attachment && function_exists('get_field')) {
+   $gallery=get_field('bus_gallery',$model->ID);$first=is_array($gallery)?($gallery[0]??null):null;
+   $attachment=is_array($first)?($first['ID']??$first['id']??0):(is_object($first)?($first->ID??0):$first);
+  }
+  if(!$attachment){$diaries=get_posts(['post_type'=>'bus-diary-entry','post_status'=>'publish','has_password'=>false,'numberposts'=>1,'meta_key'=>'bus_used','meta_value'=>$model->ID]);if($diaries)$attachment=get_post_thumbnail_id($diaries[0]);}
+  $image=$attachment?wp_get_attachment_image_url((int)$attachment,'medium_large'):false;
+  if(!$image)continue;
+  foreach(array_filter($names) as $name){$key=preg_replace('/[^a-z0-9]/','',strtolower(remove_accents($name)));if($key)$images[$key]=$image;}
+ }
+ wp_add_inline_script('dxndre-theme','window.DXB=Object.assign(window.DXB||{},'.wp_json_encode(['modelImages'=>$images],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).');','before');
+},99);

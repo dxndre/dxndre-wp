@@ -9,13 +9,14 @@ function dx_seo_plugin_managed() {
 }
 
 function dx_seo_private_slugs() {
-    return ['recruiter-room', 'login', 'sign-up', 'signup', 'reset-password', 'forgot-password',
+    return ['recruiter-room', 'logout', 'login', 'sign-up', 'signup', 'reset-password', 'forgot-password',
         'dashboard', 'client-dashboard', 'ticket', 'submit-ticket', 'proposal', 'quote', 'checkout',
         'payment', 'access-restricted', 'prove-you-are-human', 'subscription-success',
         'keep-me-on-board', 'unsubscription-success', 'unsubscribe', 'manage-subscription'];
 }
 
 function dx_seo_private_request() {
+    if(function_exists('dx_app_context') && ($app_context=dx_app_context()) && $app_context['product'] && $app_context['path']==='')return false;
     if (is_search() || is_404() || is_preview() || get_query_var('dx_proposal') || get_query_var('ticket_id')) return true;
     if (isset($_GET['edition']) && is_string($_GET['edition']) && sanitize_key(wp_unslash($_GET['edition'])) === 'recruiter') return true;
     $object = get_queried_object();
@@ -69,6 +70,7 @@ function dx_seo_text($text, $limit = 170) {
 }
 
 function dx_seo_description() {
+    if(function_exists('dx_app_current') && ($app=dx_app_current()))return $app['description'];
     if (function_exists('dxgym_is_dashboard') && dxgym_is_dashboard()) return 'Explore DXNDRE’s personally visited gyms. Compare the existing weighted scores, find reviewed locations and read each original review.';
     if (dx_seo_private_request()) return '';
     if (is_front_page()) return 'D’André Phillips is a London-based WordPress developer and designer creating thoughtful websites, interfaces and digital experiences.';
@@ -102,6 +104,7 @@ function dx_seo_description() {
 }
 
 function dx_seo_canonical() {
+    if(function_exists('dx_app_current') && ($app=dx_app_current()))return dx_app_context()['product']?$app['product']:home_url($app['website']);
     if (function_exists('dxgym_is_dashboard') && dxgym_is_dashboard()) return dxgym_url();
     if (dx_seo_private_request() || is_feed() || is_embed()) return '';
     if (is_singular()) return wp_get_canonical_url();
@@ -155,7 +158,7 @@ add_action('wp_head', function () {
     foreach ($social as $property => $content) {
         if ($content !== '') echo '<meta property="' . esc_attr($property) . '" content="' . esc_attr($content) . '">' . "\n";
     }
-    $image = is_singular() ? get_the_post_thumbnail_url(get_queried_object_id(), 'large') : false;
+    $image = function_exists('dx_app_current') && ($app=dx_app_current()) ? get_theme_file_uri('/assets/apps/'.$app['slug'].'/social.webp') : (is_singular() ? get_the_post_thumbnail_url(get_queried_object_id(), 'large') : false);
     $alt = $image ? get_post_meta(get_post_thumbnail_id(get_queried_object_id()), '_wp_attachment_image_alt', true) : '';
     if ($image) {
         echo '<meta property="og:image" content="' . esc_url($image) . '">' . "\n";

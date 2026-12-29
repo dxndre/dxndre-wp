@@ -1,0 +1,292 @@
+body.dx-app-premium .dxp-detail-dialog {
+	width: min(1100px, calc(100vw - 32px));
+	padding: 24px;
+	> h2 {
+		margin: 0 60px 24px 0;
+		font: 500 13px/1.4 var(--dxp-body);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--dxp-secondary);
+	}
+	> .dxp-close {
+		position: sticky;
+		top: 0;
+		float: right;
+		margin: 0;
+		z-index: 5;
+		background: var(--dxp-raised);
+		color: var(--dxp-text);
+		border-color: var(--dxp-line);
+	}
+	.dxp-detail-content {
+		padding: 0;
+		clear: both;
+	}
+	.dxp-review-lead {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		gap: 32px;
+		align-items: center;
+		margin: 0 0 32px;
+		padding-bottom: 32px;
+		border-bottom: 1px solid var(--dxp-line);
+	}
+	.dxp-review-portrait {
+		margin: 0;
+		min-width: 0;
+	}
+	.dxp-review-portrait img {
+		display: block;
+		width: 100%;
+		height: 340px;
+		object-fit: cover;
+		opacity: 1;
+	}
+	.dxp-review-intro {
+		min-width: 0;
+	}
+	.gym-review-hero__eyebrow {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		color: var(--dxp-secondary);
+		font-size: 12px;
+		line-height: 1.4;
+		margin-bottom: 12px;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.dxp-review-intro .gym-review-hero__title {
+		font: 600 clamp(30px, 3.5vw, 48px) / 1.05 var(--dxp-font);
+		letter-spacing: -0.045em;
+		margin: 0 0 16px;
+		color: var(--dxp-text);
+	}
+	.gym-review-hero__location {
+		font-size: 14px;
+		line-height: 1.4;
+		color: var(--dxp-secondary);
+		margin-bottom: 16px;
+	}
+	.gym-review-rating {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 12px;
+		margin: 0 0 20px;
+	}
+	.gym-review-rating__number {
+		font: 700 40px/1 var(--dxp-font);
+	}
+	.gym-review-rating__status {
+		font-size: 14px;
+	}
+	.gym-review-badges {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 20px;
+	}
+	.gym-review-badge {
+		border: 1px solid var(--dxp-line);
+		padding: 6px 8px;
+		font-size: 11px;
+	}
+	.dxp-review-actions {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+		margin: 20px 0 0;
+	}
+	.dxp-review-actions button {
+		font-size: 13px;
+		padding: 10px 12px;
+	}
+	article > section {
+		padding: 24px 0;
+		margin: 0;
+		border-bottom: 1px solid var(--dxp-line);
+	}
+	article > section > .container {
+		margin: 0;
+		padding: 0;
+	}
+	.gym-review-freshness {
+		border-bottom: 1px solid var(--dxp-line);
+		padding: 0 0 24px;
+		margin-bottom: 24px;
+	}
+	.gym-review-freshness dl {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 20px;
+		margin: 0 0 20px;
+	}
+	.gym-review-freshness dt,
+	.gym-review-fact > span {
+		display: block;
+		color: var(--dxp-muted);
+		font: 400 12px/1.4 var(--dxp-body);
+		margin: 0 0 6px;
+	}
+	.gym-review-freshness dd {
+		margin: 0;
+		font: 500 16px/1.4 var(--dxp-font);
+	}
+	.gym-review-facts__grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.gym-review-fact strong {
+		font-size: 15px;
+		line-height: 1.4;
+		font-weight: 500;
+	}
+	.gym-review-kicker {
+		display: block;
+		font: 500 11px/1.4 var(--dxp-body);
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--dxp-accent);
+		margin-bottom: 10px;
+	}
+	.gym-review-editorial-title {
+		font: 600 clamp(26px, 3vw, 36px) / 1.12 var(--dxp-font);
+		letter-spacing: -0.035em;
+		margin: 0 0 24px;
+	}
+	.gym-review-overview__grid {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 32px;
+	}
+	p,
+	li {
+		font-size: 15px;
+		line-height: 1.65;
+	}
+	.gym-review-scorecard-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(200px, 0.7fr);
+		gap: 32px;
+		align-items: center;
+	}
+	.gym-review-scores__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.gym-review-score__meta {
+		display: flex;
+		justify-content: space-between;
+		gap: 8px;
+		font-size: 14px;
+	}
+	.gym-review-score__value {
+		font: 600 20px/1.2 var(--dxp-font);
+	}
+	.gym-review-score__track {
+		height: 4px;
+		background: var(--dxp-line);
+		margin-top: 12px;
+	}
+	.gym-review-score__fill {
+		display: block;
+		height: 100%;
+		width: var(--dxp-score, 0%);
+		background: var(--dxp-accent);
+		box-shadow: 0 0 12px var(--dxp-glow);
+	}
+	.gym-review-radar svg {
+		width: 100%;
+		height: auto;
+		max-height: 320px;
+	}
+	.gym-review-breakdown__grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 24px;
+	}
+	.gym-review-panel {
+		padding: 20px 0;
+		background: transparent;
+		border: 0;
+		border-top: 1px solid var(--dxp-line);
+	}
+	.gym-review-panel--facilities {
+		grid-column: 1/-1;
+	}
+	.gym-review-panel h3 {
+		font: 600 21px/1.2 var(--dxp-font);
+		margin: 0 0 16px;
+	}
+	.gym-review-gallery__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.gym-review-map {
+		width: 100%;
+		max-height: 300px;
+	}
+	.dxp-original-review {
+		margin-top: 24px;
+	}
+	@media (max-width: 767px) {
+		padding: 20px;
+		.dxp-review-lead,
+		.gym-review-overview__grid,
+		.gym-review-scorecard-layout {
+			grid-template-columns: 1fr;
+			gap: 24px;
+		}
+		.dxp-review-portrait img {
+			height: 240px;
+		}
+		.gym-review-freshness dl,
+		.gym-review-facts__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 20px;
+		}
+		.gym-review-breakdown__grid {
+			grid-template-columns: 1fr;
+		}
+		.gym-review-gallery__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	@media (max-width: 430px) {
+		.gym-review-scores__grid {
+			grid-template-columns: 1fr;
+		}
+	}
+}
+body.dx-app-premium .dxp-detail-dialog {
+	.dxp-review-portrait {
+		position: relative;
+		overflow: hidden;
+	}
+	.dxp-review-portrait img {
+		position: static;
+		inset: auto;
+		margin: 0;
+		max-width: 100%;
+		transform: none !important;
+		scale: none;
+	}
+	.gym-review-freshness > a {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 44px;
+		padding: 10px 14px;
+		border: 1px solid var(--dxp-line);
+		border-radius: 2px;
+		color: var(--dxp-text);
+		text-decoration: none;
+		font: 500 13px/1.3 var(--dxp-body);
+	}
+	:is(a, button, input, select):focus-visible {
+		outline: 2px solid var(--dxp-lit);
+		outline-offset: 3px;
+	}
+}

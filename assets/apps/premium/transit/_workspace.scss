@@ -1,0 +1,518 @@
+body.dx-app-premium.dx-app--transit {
+	.dxbus-app {
+		--dxbus-canvas: var(--dxp-bg);
+		--dxbus-surface: var(--dxp-raised);
+		--dxbus-surface-raised: color-mix(
+			in srgb,
+			var(--dxp-raised),
+			var(--dxp-context) 12%
+		);
+		--dxbus-line: var(--dxp-line);
+		--dxbus-ink: var(--dxp-text);
+		--dxbus-muted: var(--dxp-secondary);
+		--dxbus-gold: var(--dxp-accent);
+		--dxbus-route: var(--dxp-lit);
+		background: transparent;
+		color: var(--dxp-text);
+		font-family: var(--dxp-body);
+	}
+	.dxbus-app .dxbus-main {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0 20px 32px;
+	}
+	.dxp-route-context {
+		position: sticky;
+		top: calc(var(--dxp-nav-height) + var(--dxp-safe-top));
+		z-index: 800;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-inline: -20px;
+		padding: 8px 20px;
+		background: var(--dxp-header);
+		border-bottom: 1px solid var(--dxp-line);
+	}
+	.dxp-route-tabs {
+		display: flex;
+		gap: 0;
+		max-width: 100%;
+		overflow-x: auto;
+		> a {
+			position: relative;
+			padding: 12px;
+			min-height: 44px;
+			font-size: 14px;
+			color: var(--dxp-secondary);
+			text-decoration: none;
+			white-space: nowrap;
+			&[aria-current="page"] {
+				color: var(--dxp-text);
+				box-shadow: inset 0 -2px var(--dxp-lit);
+				background: radial-gradient(
+					ellipse at bottom,
+					color-mix(in srgb, var(--dxp-glow), transparent 30%),
+					transparent 75%
+				);
+			}
+		}
+	}
+	.dxp-route-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		> button {
+			font-size: 12px;
+			min-height: 40px;
+			padding: 8px 12px;
+		}
+		[data-dxbus-menu] {
+			display: none;
+		}
+	}
+	.dxbus-app .dxbus-hero {
+		margin: 0 -20px 24px;
+		padding: 200px 20px 24px;
+		min-height: 360px;
+		border: 0;
+		background: var(--dxp-bg);
+		&::after {
+			background: linear-gradient(0deg, var(--dxp-bg) 1%, #07050920 85%),
+				linear-gradient(90deg, var(--dxp-bg), #07050922 85%);
+		}
+		.dxbus-hero__image {
+			mask-image: linear-gradient(#000 50%, transparent);
+			img {
+				object-position: center 45%;
+			}
+		}
+		.dxbus-route-identity {
+			align-items: center;
+			gap: 16px;
+			h1 {
+				font: 600 clamp(28px, 3.4vw, 52px) / 1.1 var(--dxp-font);
+				letter-spacing: -0.04em;
+			}
+		}
+		.dxbus-route-badge {
+			background: var(--dxp-accent);
+			color: #fff;
+			border-radius: 2px;
+			min-width: 80px;
+			font: 700 44px / 1 var(--dxp-font);
+			padding: 12px;
+		}
+	}
+	&[data-dxp-night="true"] .dxbus-hero .dxbus-route-badge {
+		background: #493294;
+		color: #fff;
+	}
+	.dxbus-meta {
+		gap: 8px;
+		span {
+			border: 0;
+			border-left: 1px solid var(--dxp-line);
+			border-radius: 0;
+			background: transparent;
+			padding: 4px 12px;
+			color: var(--dxp-secondary);
+		}
+	}
+	.dxbus-card {
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+		box-shadow: none;
+	}
+	.dxbus-card__body {
+		padding: 16px 0;
+	}
+	.dxbus-view__head {
+		margin: 20px 0;
+		h2 {
+			font: 600 30px / 1.2 var(--dxp-font);
+		}
+	}
+	.dxbus-map {
+		border-radius: 0;
+		border: 1px solid var(--dxp-line);
+		background: var(--dxp-map);
+	}
+	.dxbus-route-direction-line {
+		stroke: var(--dxp-lit);
+		stroke-width: 4px;
+		filter: drop-shadow(0 0 3px var(--dxp-lit))
+			drop-shadow(0 0 9px var(--dxp-accent));
+	}
+	.leaflet-overlay-pane circle {
+		stroke: var(--dxp-lit);
+		fill: var(--dxp-text);
+		filter: drop-shadow(0 0 4px var(--dxp-lit));
+	}
+	.dxp-route-summary {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		grid-column: 1 / -1;
+		h1 {
+			font: 600 24px / 1.15 var(--dxp-font);
+			margin: 0;
+		}
+		p {
+			font-size: 13px;
+			color: var(--dxp-secondary);
+			margin: 4px 0;
+		}
+		> strong {
+			font: 700 30px / 1 var(--dxp-font);
+			padding: 10px;
+			color: #fff;
+			background: var(--dxp-accent);
+		}
+	}
+	.dxp-route-sheet-controls {
+		display: flex;
+		gap: 8px;
+		padding: 8px 0;
+		button {
+			flex: 1;
+			font-size: 13px;
+		}
+	}
+	.dxb-line-columns {
+		display: block;
+		.dxb-line-column {
+			padding: 0;
+			border: 0;
+			background: transparent;
+			&:not(.is-selected) {
+				display: none;
+			}
+		}
+	}
+	.dxb-line-stop,
+	.dxbus-stop-row {
+		position: relative;
+		border: 0;
+		border-left: 2px solid var(--dxp-lit);
+		padding: 10px 10px 10px 22px;
+		margin: 0 0 0 8px;
+		&::before {
+			content: "";
+			position: absolute;
+			left: -6px;
+			top: 24px;
+			width: 10px;
+			height: 10px;
+			border: 2px solid var(--dxp-lit);
+			border-radius: 50%;
+			background: var(--dxp-text);
+			box-shadow: 0 0 14px var(--dxp-lit);
+		}
+		.dxbus-stop-select {
+			justify-content: start;
+			border: 0;
+			background: transparent;
+			padding: 8px 0;
+			min-height: 44px;
+			color: var(--dxp-text);
+			font: 600 16px / 1.25 var(--dxp-font);
+		}
+		&.is-dxp-selected {
+			background: linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--dxp-glow), transparent 30%),
+				transparent
+			);
+			box-shadow: inset -1px 0 var(--dxp-accent);
+		}
+	}
+	.dxp-route-types {
+		display: flex;
+		gap: 8px;
+		margin: 16px 0;
+		> button {
+			border: 0;
+			background: transparent;
+			font-size: 17px;
+			&[aria-pressed="true"] {
+				box-shadow:
+					inset 0 -2px var(--dxp-lit),
+					0 8px 25px
+						color-mix(in srgb, var(--dxp-glow), transparent 30%);
+			}
+		}
+	}
+	.dxp-route-discovery {
+		display: grid;
+		gap: 0;
+		> a {
+			display: grid;
+			grid-template-columns: 64px minmax(0, 1fr) 24px;
+			align-items: center;
+			gap: 16px;
+			min-height: 86px;
+			padding: 14px 0;
+			border-bottom: 1px solid var(--dxp-line);
+			color: var(--dxp-text);
+			text-decoration: none;
+			&:hover {
+				background: radial-gradient(
+					ellipse at left,
+					var(--dxp-glow),
+					transparent
+				);
+			}
+			> b {
+				background: var(--dxp-accent);
+				color: #fff;
+				padding: 10px 6px;
+				text-align: center;
+				font: 700 28px / 1 var(--dxp-font);
+			}
+			&[data-night="true"] > b {
+				background: #493294;
+			}
+			strong {
+				font: 600 18px / 1.25 var(--dxp-font);
+			}
+			small {
+				display: block;
+				font-size: 13px;
+				color: var(--dxp-secondary);
+			}
+		}
+	}
+	&[data-dxp-screen="explorer"] {
+		.dxp-route-context {
+			position: relative;
+			top: 0;
+		}
+		.dxbus-main {
+			padding-bottom: 0;
+		}
+		.dxbus-hero,
+		.dxbus-tracking-stats,
+		.dxbus-stats,
+		#panel-line > .dxbus-view__head {
+			display: none;
+		}
+		#panel-line > .dxbus-card > .dxbus-card__body {
+			display: flex;
+			flex-direction: column;
+			padding: 0;
+		}
+		.dxbus-explorer-toolbar {
+			order: 2;
+			display: grid;
+			grid-template-columns: 1fr auto;
+			gap: 12px;
+			padding: 16px 0;
+			background: var(--dxp-bg);
+			border-top: 1px solid var(--dxp-line);
+		}
+		#dxbus-explorer-map {
+			order: 1;
+			height: 48dvh;
+			min-height: 280px;
+			margin-inline: -20px;
+			width: calc(100% + 40px);
+			border: 0;
+			border-radius: 0;
+		}
+		#dxb-line-stops {
+			order: 3;
+			max-height: 40dvh;
+			overflow: auto;
+			background: var(--dxp-bg);
+			padding: 0 0 16px;
+		}
+		&[data-dxp-sheet="map"] #dxb-line-stops {
+			max-height: 0;
+			padding: 0;
+		}
+		&[data-dxp-sheet="expanded"] #dxb-line-stops {
+			max-height: 68dvh;
+		}
+		&[data-dxp-sheet="expanded"] #dxbus-explorer-map {
+			height: 25dvh;
+		}
+		&[data-dxp-sheet="map"] #dxbus-explorer-map {
+			height: 66dvh;
+		}
+	}
+	@media (min-width: 1100px) {
+		.dxbus-app .dxbus-main {
+			padding-inline: 32px;
+		}
+		.dxp-route-context,
+		.dxbus-app .dxbus-hero {
+			margin-inline: -32px;
+			padding-inline: 32px;
+		}
+		.dxbus-app .dxbus-hero {
+			min-height: 410px;
+			padding-top: 180px;
+		}
+		.dxp-route-discovery {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 0 32px;
+		}
+		&[data-dxp-screen="explorer"] {
+			.dxp-route-context {
+				min-height: 64px;
+			}
+			#panel-line > .dxbus-card > .dxbus-card__body {
+				display: grid;
+				grid-template-columns: minmax(300px, 32%) minmax(0, 1fr);
+				grid-template-rows: auto minmax(0, 1fr);
+				height: calc(100dvh - var(--dxp-nav-height) - 64px);
+				margin-inline: -32px;
+			}
+			.dxbus-explorer-toolbar {
+				grid-column: 1;
+				grid-row: 1;
+				padding: 24px;
+				border: 0;
+			}
+			#dxbus-explorer-map {
+				grid-column: 2;
+				grid-row: 1 / 3;
+				width: 100%;
+				height: 100%;
+				min-height: 0;
+				margin: 0;
+			}
+			#dxb-line-stops {
+				grid-column: 1;
+				grid-row: 2;
+				max-height: none;
+				padding: 0 24px 24px;
+			}
+			.dxp-route-sheet-controls {
+				display: none;
+			}
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--transit {
+	.dxbus-app {
+		display: block;
+		grid-template-columns: none;
+	}
+	.dxbus-app .dxbus-main {
+		min-width: 0;
+		box-sizing: border-box;
+	}
+	.dxbus-app #panel-line {
+		margin: 0;
+		max-width: none;
+	}
+	.dxbus-attribution {
+		display: block !important;
+		padding: 12px 0;
+		font-size: 11px;
+		color: var(--dxp-secondary);
+	}
+	.dxbus-status {
+		font-size: 12px;
+	}
+	.dxp-route-sheet-controls {
+		touch-action: pan-x;
+	}
+	&[data-dxp-screen="explorer"] {
+		.dxbus-tracking-stats,
+		.dxbus-kpis,
+		.dxbus-stats-grid {
+			display: none;
+		}
+		#dxb-status {
+			margin: 0;
+			padding: 4px 0;
+		}
+		#panel-line > .dxbus-card > .dxbus-card__body {
+			margin-inline: 0;
+		}
+		@media (min-width: 1100px) {
+			#panel-line > .dxbus-card > .dxbus-card__body {
+				height: calc(
+					100dvh - var(--dxp-nav-height) - var(
+							--dxp-route-context-height,
+							112px
+						) - 32px
+				);
+			}
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--transit {
+	.dxbus-explorer-toolbar label[for="dxb-line-direction"] {
+		display: grid !important;
+		grid-column: 1 / -1;
+		gap: 6px;
+	}
+	#dxb-line-direction {
+		display: block !important;
+		width: 100%;
+		min-height: 48px;
+		padding: 12px 42px 12px 16px;
+	}
+	.dxp-route-actions :is(button, a) {
+		text-transform: none;
+		letter-spacing: 0;
+		font: 500 12px/1.3 var(--dxp-body);
+		border-color: var(--dxp-line);
+		color: var(--dxp-text);
+	}
+	.dxb-line-timeline > li :is(.dxb-line-stop-name, .dxb-line-bus) {
+		text-transform: none;
+		color: var(--dxp-text);
+	}
+	.dxbus-explorer-toolbar .dxbus-segment {
+		display: flex;
+		gap: 8px;
+		grid-column: 1 / -1;
+	}
+	.dxbus-explorer-toolbar .dxbus-segment button {
+		flex: 1;
+		font-size: 12px;
+		min-height: 40px;
+	}
+	.dxb-line-column h3 {
+		font: 600 18px/1.3 var(--dxp-font);
+		color: var(--dxp-text);
+		margin: 12px 0;
+	}
+	&[data-dxp-screen="explorer"] #dxb-line-stops {
+		min-height: 0;
+	}
+	@media (max-width: 1099px) {
+		&[data-dxp-screen="explorer"] {
+			.dxp-route-summary h1 {
+				font-size: 20px;
+			}
+			#dxbus-explorer-map {
+				height: 36dvh;
+				min-height: 230px;
+			}
+			.dxbus-explorer-toolbar {
+				gap: 8px;
+				padding-block: 12px;
+			}
+			.dxp-route-sheet-controls {
+				grid-column: 1 / -1;
+				padding: 0;
+			}
+			.dxp-route-sheet-controls button {
+				padding: 8px;
+				font-size: 12px;
+			}
+		}
+	}
+}

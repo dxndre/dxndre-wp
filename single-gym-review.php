@@ -182,27 +182,8 @@ while ( have_posts() ) :
 	$overall_score = $weighted_score !== null ? round( $weighted_score * 10, 1 ) : null;
 	$score_label = '';
 	$score_color = 'inherit';
-	$overall_bands = [
-		[ 85, 'Outstanding', '#b9eaff' ],
-		[ 71, 'Excellent', '#6ed9c5' ],
-		[ 57, 'Positive', '#82c995' ],
-		[ 43, 'Mixed', '#e5a653' ],
-		[ 29, 'Poor', '#ef8585' ],
-		[ 15, 'Bad', '#d85b70' ],
-		[ 0, 'Diabolical', '#8c354b' ],
-	];
-
-	// One threshold map supplies both the weighted rating and each category.
-	$get_score_band = static function ( $percentage ) use ( $overall_bands ) {
-		if ( ! is_numeric( $percentage ) || $percentage < 0 || $percentage > 100 ) {
-			return null;
-		}
-		foreach ( $overall_bands as [ $minimum, $label, $color ] ) {
-			if ( $percentage >= $minimum ) {
-				return [ 'label' => $label, 'color' => $color ];
-			}
-		}
-		return null;
+	$get_score_band = static function ($percentage) {
+		return is_numeric($percentage) && $percentage >= 0 && $percentage <= 100 ? dxgym_band($percentage) : null;
 	};
 	$overall_band = $get_score_band( $overall_score );
 	if ( $overall_band ) {
@@ -245,6 +226,9 @@ while ( have_posts() ) :
 
 
 <article <?php post_class( 'gym-review-single gym-review-editorial' ); ?> data-gym-chain="<?php echo esc_attr( $chain ?: '' ); ?>" data-gym-price="<?php echo esc_attr( get_field( 'gym_price_category', $post_id ) ?: '' ); ?>" style="--gym-overall-colour: <?php echo esc_attr( $overall_score !== null ? $score_color : '#d9b36b' ); ?>">
+<?php $league=dxgym_data(); $league_record=null; foreach($league['gyms'] as $record)if((int)$record['root']===(int)dx_gym_visit_root($post_id)){$league_record=$record;break;} ?>
+
+
 	<div class="gym-review-canvas" aria-hidden="true">
 		<div class="gym-review-canvas__layer is-active" data-gym-canvas="ink"></div>
 		<div class="gym-review-canvas__layer" data-gym-canvas="brass"></div>
@@ -307,7 +291,7 @@ JS
 			<div class="container gym-review-hero__content">
 
 			<?php
-			$reviews_url = home_url( '/fitness/gyms/?view=league' );
+			$reviews_url = dxgym_url(['view'=>'league']);
 			?>
 
 			<a
@@ -412,7 +396,16 @@ JS
 
 		<div class="container">
 
-			<div class="gym-review-facts__grid">
+			<aside class="gym-review-freshness" aria-label="Review details">
+                <dl>
+                    <div><dt>Last visited</dt><dd><?php echo esc_html($league_record['date'] ?? 'Visit date not recorded'); ?></dd></div>
+                    <div><dt>Review updated</dt><dd><time datetime="<?php echo esc_attr(get_the_modified_date('c')); ?>"><?php echo esc_html(get_the_modified_date('j F Y')); ?></time></dd></div>
+                    <?php if ($league_record): ?><div><dt>League position</dt><dd><strong><?php echo esc_html($league_record['rank']); ?></strong><span> of <?php echo esc_html(count($league['gyms'])); ?></span></dd></div><?php endif; ?>
+                </dl>
+                <a class="dx-cta dx-cta--outline" href="<?php echo esc_url(dxgym_url(['view'=>'compare','compare'=>[$league_record['id']??$post_id]])); ?>">Compare this gym <span aria-hidden="true">↗</span></a>
+            </aside>
+
+            <div class="gym-review-facts__grid">
 
 
 				<div class="gym-review-fact">

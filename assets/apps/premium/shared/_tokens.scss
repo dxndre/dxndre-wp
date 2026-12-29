@@ -1,0 +1,80 @@
+@font-face {
+	font-family: "DX Space Grotesk";
+	font-style: normal;
+	font-weight: 300 700;
+	font-display: swap;
+	src: url("../../fonts/space-grotesk-latin.woff2") format("woff2");
+}
+body.dx-app-premium {
+	--dxp-bg: #030906;
+	--dxp-raised: #0d1c16;
+	--dxp-text: #f5f8f7;
+	--dxp-secondary: #b6c9c1;
+	--dxp-muted: #90a99d;
+	--dxp-accent: #9cd9c5;
+	--dxp-lit: #75ffd0;
+	--dxp-glow: #064936;
+	--dxp-context: #128360;
+	--dxp-line: #c2e6d027;
+	--dxp-header: #030906ed;
+	--dxp-map: #091811;
+	--dxp-error: #ff979f;
+	--dxp-success: #75ffd0;
+	--dxp-font: "DX Space Grotesk", "Outfit", sans-serif;
+	--dxp-body: "Outfit", system-ui, sans-serif;
+	--dxp-radius: 3px;
+	--dxp-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--dxp-nav-height: 72px;
+	--dxp-bottom-height: 72px;
+	--dxp-safe-top: env(safe-area-inset-top, 0px);
+	--dxp-safe-bottom: env(safe-area-inset-bottom, 0px);
+	--dxp-content: min(1520px, 100% - 40px);
+	color-scheme: dark;
+	font-family: var(--dxp-body);
+	font-size: 16px;
+	line-height: 1.5;
+	color: var(--dxp-text);
+	&.dx-app--transit {
+		--dxp-bg: #070509;
+		--dxp-raised: #190c13;
+		--dxp-text: #faf7f8;
+		--dxp-secondary: #ccbcc2;
+		--dxp-muted: #b4a0ad;
+		--dxp-accent: #ed3845;
+		--dxp-lit: #ff4960;
+		--dxp-glow: #760d21;
+		--dxp-context: #b52645;
+		--dxp-line: #f5b9d52b;
+		--dxp-header: #070509ed;
+		--dxp-map: #0b0914;
+	}
+	&[data-dxp-night="true"] {
+		--dxp-context: #7357d9;
+		--dxp-glow: #35257d;
+	}
+}
+html[data-app-appearance="light"] body.dx-app-premium {
+	--dxp-bg: #f0f4ef;
+	--dxp-raised: #fff;
+	--dxp-text: #112a21;
+	--dxp-secondary: #3e5a4e;
+	--dxp-muted: #526c60;
+	--dxp-line: #234a352d;
+	--dxp-header: #f0f4eff5;
+	--dxp-accent: #16664c;
+	--dxp-lit: #197451;
+	--dxp-glow: #b7d8c9;
+	--dxp-context: #a7d3bd;
+	color-scheme: light;
+	&.dx-app--transit {
+		--dxp-bg: #f6f0f1;
+		--dxp-text: #301521;
+		--dxp-secondary: #61434f;
+		--dxp-muted: #70505f;
+		--dxp-header: #f6f0f1f5;
+		--dxp-accent: #be1730;
+		--dxp-lit: #b31b36;
+		--dxp-glow: #e9b8c7;
+		--dxp-context: #c5bbdd;
+	}
+}

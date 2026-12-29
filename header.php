@@ -186,7 +186,7 @@
 							</div>
 
 							<!-- CINEMATIC BUS VISUAL -->
-							<div class="dx-menu__visual" aria-hidden="true">
+							<div class="dx-menu__conditions"><div class="dx-menu-clock"><small>London · Current time</small><time data-london-live></time></div><?php if(function_exists('dx_london_weather_markup')) dx_london_weather_markup(); ?></div><div class="dx-menu__visual" aria-hidden="true">
 
 								<div class="dx-menu__visual-glow"></div>
 

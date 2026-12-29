@@ -28,7 +28,7 @@ $details = $facts[$slug] ?? ['Digital services', 'Your project goals', 'Your web
     <?php if (has_post_thumbnail()) : ?>
       <div class="service-detail-art" aria-hidden="true"><?php echo get_the_post_thumbnail(get_the_ID(), 'full', array_merge($is_photography ? $photo_orbit_attributes(get_post_thumbnail_id()) : ['alt' => ''], ['fetchpriority' => 'high', 'loading' => 'eager'])); ?></div>
     <?php endif; ?>
-    <?php if ($is_photography) : ?><div class="dx-service-slides" aria-hidden="true"><?php foreach ([1698,1696,1690] as $photo_id) echo wp_get_attachment_image($photo_id, 'full', false, array_merge($photo_orbit_attributes($photo_id), ['loading' => 'lazy'])); ?></div><button class="dx-slides-toggle" type="button" aria-pressed="false">Pause slideshow</button><?php endif; ?>
+    <?php if ($is_photography) : ?><div class="dx-service-slides" aria-hidden="true"><?php foreach (array_column(array_intersect_key(get_option('dx_photography_editorial_set',[]),array_flip([1,2,7])),'id') ?: [1698,1696,1690] as $photo_id) echo wp_get_attachment_image($photo_id, 'full', false, array_merge($photo_orbit_attributes($photo_id), ['loading' => 'lazy'])); ?></div><button class="dx-slides-toggle" type="button" aria-pressed="false">Pause slideshow</button><?php endif; ?>
     <div class="service-detail-container service-detail-hero-content">
       <nav class="service-detail-navigation" aria-label="Service navigation"><a class="service-back dx-cta dx-cta--outline" href="<?php echo esc_url(home_url('/services/')); ?>"><span aria-hidden="true">←</span> All services</a>
       <?php if (($_GET['from-calculator'] ?? '') === '1') : ?><a class="dx-cta dx-cta--outline service-calculator-return" data-return-calculator href="<?php echo esc_url(home_url('/pricing-calculator/')); ?>">← Return to your calculator</a><?php endif; ?>
@@ -53,16 +53,26 @@ $details = $facts[$slug] ?? ['Digital services', 'Your project goals', 'Your web
       <div><dt><?php echo esc_html($label); ?></dt><dd><?php echo esc_html($details[$index + 1]); ?></dd></div>
     <?php endforeach; ?>
   </dl></div>
+  <nav class="service-editorial-index service-detail-container" aria-label="On this service page">
+    <span>Explore the service</span>
+    <?php foreach (($is_photography ? ['service-content'=>'The perspective','service-enquiry'=>'Plan your shoot'] : ['service-approach'=>'The approach','service-coverage'=>'What’s included','service-process'=>'The process','service-fit'=>'The right fit','service-enquiry'=>'Let’s talk']) as $target=>$label): ?><a href="#<?php echo esc_attr($target); ?>"><?php echo esc_html($label); ?><span aria-hidden="true">↗</span></a><?php endforeach; ?>
+  </nav>
   <div id="service-content" class="service-detail-body<?php echo $is_photography ? ' service-detail-container' : ''; ?>">
-    <?php the_content(); wp_link_pages(['before' => '<nav class="service-detail-container">', 'after' => '</nav>']); ?>
+    <?php
+    $editorial_content = apply_filters('the_content', get_the_content());
+    foreach (['approach','coverage','process','fit'] as $section) $editorial_content = preg_replace('/(<section\b)([^>]*class="[^"]*service-'.$section.'[^"]*")/i', '$1 id="service-'.$section.'"$2', $editorial_content, 1);
+    if ($is_photography) $editorial_content = preg_replace('~</section>~', '</section>' . dx_photography_editorial('service-city'), $editorial_content, 1);
+    echo $editorial_content; // Trusted WordPress content, with stable in-page section anchors.
+    if ($is_photography) echo dx_photography_editorial('service-details') . dx_photography_videography();
+    wp_link_pages(['before' => '<nav class="service-detail-container">', 'after' => '</nav>']); ?>
   </div>
   <section id="service-enquiry" class="service-detail-enquiry service-detail-container" aria-labelledby="service-enquiry-title">
-    <div><p class="service-eyebrow"><?php echo $is_fixes ? 'Start with the problem' : 'Let’s work together'; ?></p>
+    <div><p class="dx-enquiry-chapter">YOUR NEXT CHAPTER <span aria-hidden="true">↘</span></p><p class="service-eyebrow"><?php echo $is_fixes ? 'Start with the problem' : 'Let’s work together'; ?></p>
       <h2 id="service-enquiry-title"><?php echo $is_fixes ? 'Let’s get it<br>working.' : ($is_photography ? 'Let’s capture<br>your story.' : 'Let’s build<br>something meaningful.'); ?></h2>
       <p><?php echo $is_fixes ? 'Tell me what’s happening and I’ll help you find the next step.' : 'Share your brief and we can discuss the next step.'; ?></p>
       <p class="service-form-hint"><?php echo $is_photography ? 'Share your location, the kind of images you have in mind and whether you’d like iPhone videography in 4K at 60 fps (+£15).' : 'Include your website URL and any useful details in your message.'; ?></p>
     </div>
-    <div class="service-detail-form">
+    <div class="service-detail-form"><p class="dx-enquiry-form-heading">01 / START THE CONVERSATION <span><?php echo esc_html($details[1]); ?></span></p>
       <?php
       if (shortcode_exists('fluentform')) {
           // Reuse the existing form and its delivery, validation and spam protection.

@@ -1,0 +1,38 @@
+@font-face {
+ font-family: "Railway";
+ src: url("../../fonts/railway.woff") format("woff");
+ font-style: normal;
+ font-weight: 400;
+ font-display: swap;
+}
+html body.dx-app-premium.dx-app--fitness #dxgym-app .dxgym-filters {
+ align-content: start;
+ align-items: start;
+ grid-auto-rows: min-content;
+ row-gap: 12px;
+ min-height: 0;
+ height: auto;
+ > label, > button, > a { margin-block: 0; }
+ > label { min-height: 48px; height: 48px; align-items: center; }
+ select { height: 48px; min-height: 48px; }
+ .dxgym-search input { height: 46px; min-height: 0; }
+}
+html body.dx-app-premium.dx-app--transit {
+ button, a { transition: color .3s ease, background-color .3s ease, border-color .3s ease, box-shadow .3s ease, opacity .3s ease, transform .3s ease; }
+ .dxp-route-types > button { color: var(--dxp-text); }
+ .dxp-route-types > button:is(:hover,:focus-visible) { color: var(--dxp-text); background: var(--dxp-glow); }
+ .dxp-route-discovery > a { position: relative; isolation: isolate; background: transparent; }
+ .dxp-route-discovery > a::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,var(--dxp-glow),transparent); opacity: 0; transition: opacity .35s ease; z-index: -1; }
+ .dxp-route-discovery > a:is(:hover,:focus-visible)::before { opacity: 1; }
+ .dxp-route-discovery > a > b, .dxp-route-summary > strong { font-family: "Railway",sans-serif; font-weight: 400; }
+ .dxp-route-actions > button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 11px 16px; border: 1px solid var(--dxp-line); border-radius: 3px; background: var(--dxp-bg); color: var(--dxp-text); font: 500 14px/1.4 var(--dxp-body); letter-spacing: 0; text-transform: none; }
+ .dxp-route-actions > button:is(:hover,:focus-visible) { color: var(--dxp-text); background: var(--dxp-glow); border-color: var(--dxp-accent); }
+ .dxp-route-picker-results { display: grid; gap: 8px; margin-block: 16px; }
+ .dxp-route-picker-results > a { display: block; padding: 12px; border: 1px solid var(--dxp-line); color: var(--dxp-text); text-decoration: none; }
+ @media (min-width: 1100px) {
+  .dxp-route-discovery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 24px; }
+  .dxbus-explorer-toolbar .dxbus-segment { display: none; }
+ }
+ @media (min-width: 1600px) { .dxp-route-discovery { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+}
+@media (prefers-reduced-motion: reduce) { html body.dx-app-premium.dx-app--transit :is(a,button),html body.dx-app-premium.dx-app--transit .dxp-route-discovery > a::before { transition: none; } }

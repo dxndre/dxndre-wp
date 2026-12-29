@@ -2,15 +2,7 @@
 /** Template Name: Apps */
 get_header();
 ?>
-<section class="dx-app-teaser" aria-labelledby="dx-app-title">
-	<div class="dx-app-teaser__copy">
-		<p class="dx-app-teaser__label">Apps</p>
-		<h1 id="dx-app-title">Coming soon</h1>
-		<p>A new app is taking shape. More details when it’s ready.</p>
-		<a href="<?php echo esc_url( home_url( '/portfolio/' ) ); ?>">Explore the portfolio <span aria-hidden="true">↗</span></a>
-	</div>
-	<div class="dx-app-teaser__art" aria-hidden="true">
-		<span></span><span></span><span></span>
-	</div>
-</section>
-<?php get_footer(); ?>
+<?php dx_apps_marketplace(); ?>
+<?php if (get_posts(['post_type'=>'dx_product','post_status'=>'publish','has_password'=>false,'posts_per_page'=>1,'fields'=>'ids'])) : ?>
+<section class="dx-showcase"><header class="dx-showcase-hero"><p class="dx-eyebrow">Apps & digital products</p><h2>More from DXNDRE</h2><p>Explore the products taking shape and those ready to use.</p></header><?php dx_showcase_list(); ?></section>
+<?php endif; get_footer(); ?>

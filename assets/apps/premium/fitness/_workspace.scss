@@ -1,0 +1,867 @@
+html body.dx-app-premium.dx-app--fitness.dxgym-page {
+	#dxgym-app {
+		--gym-page: var(--dxp-bg);
+		--gym-panel: var(--dxp-raised);
+		--gym-panel-alt: var(--dxp-raised);
+		--gym-text: var(--dxp-text);
+		--gym-secondary: var(--dxp-secondary);
+		--gym-muted: var(--dxp-muted);
+		--gym-accent: var(--dxp-accent);
+		--gym-gold: var(--dxp-accent);
+		--gym-line: var(--dxp-line);
+		--gym-border: var(--dxp-line);
+		--gym-hover: color-mix(in srgb, var(--dxp-glow), transparent 65%);
+		font-family: var(--dxp-body);
+		color: var(--dxp-text);
+		background: transparent;
+		min-height: calc(100dvh - var(--dxp-nav-height));
+	}
+	#dxgym-app .dxgym-workspace {
+		width: 100%;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		background: transparent;
+	}
+	#dxgym-content {
+		width: var(--dxp-content);
+		max-width: 1600px;
+		margin: 0 auto;
+		padding: 0 0 32px;
+		background: transparent;
+		> .dxgym-hero {
+			min-height: 280px;
+			margin: 0 -20px 24px;
+			padding: 48px 20px 24px;
+			border: 0;
+			border-radius: 0;
+			background: var(--dxp-bg);
+			isolation: isolate;
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+				z-index: -1;
+				background: linear-gradient(
+						0deg,
+						var(--dxp-bg),
+						transparent 85%
+					),
+					linear-gradient(
+						90deg,
+						var(--dxp-bg),
+						#03090699 65%,
+						transparent
+					);
+				pointer-events: none;
+			}
+			:where(h1, #dxgym-heading) {
+				max-width: 15ch;
+				margin: 0 0 12px;
+				font: 700 clamp(36px, 5vw, 68px) / 1.05 var(--dxp-font);
+				letter-spacing: -0.045em;
+				color: var(--dxp-text);
+			}
+			p:not(.dxgym-eyebrow) {
+				max-width: 54ch;
+				color: var(--dxp-secondary);
+				font-size: 16px;
+			}
+			.dxgym-eyebrow,
+			.dxgym-hero-caption {
+				display: none;
+			}
+		}
+		.dxgym-hero-slideshow {
+			z-index: -2;
+			opacity: 0.72;
+			mask-image: linear-gradient(0deg, transparent, #000 55%);
+		}
+		.dxgym-hero-slide {
+			background-position: center 44%;
+		}
+		.dxgym-hero-photo-control,
+		.dxgym-hero-photo-caption {
+			font-size: 12px;
+			border-color: var(--dxp-line);
+		}
+	}
+	.dxp-finder-link {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 24px;
+		width: min(100%, 380px);
+		padding: 12px 0;
+		margin-top: 24px;
+		font: 600 24px / 1.2 var(--dxp-font);
+		color: var(--dxp-text);
+		text-decoration: none;
+		span {
+			display: grid;
+			place-items: center;
+			width: 44px;
+			height: 44px;
+			border: 1px solid var(--dxp-accent);
+			color: var(--dxp-accent);
+			box-shadow: 0 0 24px
+				color-mix(in srgb, var(--dxp-lit), transparent 80%);
+		}
+	}
+	.dxgym-filters {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 12px;
+		padding: 0 0 16px;
+		margin: 0;
+		border: 0;
+		background: transparent;
+		> :not(.dxgym-search, .dxp-filter-toggle, input[type="hidden"]) {
+			display: none;
+		}
+		&.is-expanded > :not(input[type="hidden"]) {
+			display: flex;
+			min-width: 0;
+		}
+		&.is-expanded > label:not(.dxgym-search) {
+			grid-column: 1 / -1;
+		}
+		&.is-expanded select {
+			width: 100%;
+		}
+		.dxgym-search {
+			min-width: 0;
+			background: color-mix(in srgb, var(--dxp-bg), transparent 20%);
+			border: 1px solid var(--dxp-line);
+			border-radius: 2px;
+			padding: 0 12px;
+			input {
+				min-width: 0;
+				width: 100%;
+				border: 0;
+				background: transparent;
+				padding-inline: 8px;
+			}
+		}
+	}
+	.dxp-league-heading {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 24px 0 12px;
+		h2 {
+			margin: 0;
+		}
+	}
+	.dxgym-table-scroll {
+		min-width: 0;
+		border: 0;
+		border-radius: 0;
+		background: transparent;
+	}
+	#dxgym-app .dxgym-table {
+		width: 100%;
+		background: transparent;
+		font-size: 14px;
+		:where(th, td) {
+			border: 0;
+			border-bottom: 1px solid var(--dxp-line);
+			background: transparent;
+			padding: 12px 8px;
+			color: var(--dxp-text);
+		}
+		thead th {
+			font-size: 12px;
+			color: var(--dxp-secondary);
+			white-space: nowrap;
+		}
+		tbody tr {
+			transition: background 180ms ease;
+			&:hover,
+			&:focus-within,
+			&.is-map-selected {
+				background: linear-gradient(
+					90deg,
+					color-mix(in srgb, var(--dxp-glow), transparent 35%),
+					transparent
+				);
+			}
+		}
+		.dxgym-table-name {
+			font: 600 15px / 1.25 var(--dxp-font);
+			color: var(--dxp-text);
+			img {
+				width: 56px;
+				height: 44px;
+				border-radius: 2px;
+				object-fit: cover;
+			}
+		}
+		.dxgym-table-rank {
+			color: var(--dxp-accent);
+			font: 700 22px / 1.2 var(--dxp-font);
+		}
+		.dxgym-score {
+			font-family: var(--dxp-font);
+			font-variant-numeric: tabular-nums;
+			color: var(--dxp-accent);
+		}
+		[data-label="Overall"] .dxgym-score {
+			font-size: 25px;
+			font-weight: 700;
+		}
+		.dx-app-context-tools {
+			display: none;
+		}
+		tr.is-expanded .dx-app-context-tools {
+			display: flex;
+		}
+	}
+	.dxp-score-track {
+		display: block;
+		height: 4px;
+		width: 100%;
+		max-width: 88px;
+		margin-top: 6px;
+		background: var(--dxp-line);
+		i {
+			display: block;
+			height: 100%;
+			background: linear-gradient(
+				90deg,
+				var(--dxp-accent),
+				var(--dxp-lit)
+			);
+			box-shadow: 0 0 12px
+				color-mix(in srgb, var(--dxp-lit), transparent 65%);
+		}
+	}
+	.dxp-league-layout {
+		display: grid;
+		gap: 24px;
+		align-items: start;
+		> * {
+			min-width: 0;
+		}
+	}
+	.dxp-league-map {
+		border: 1px solid var(--dxp-line);
+		background: var(--dxp-map);
+		> button {
+			width: 100%;
+			border: 0;
+			border-top: 1px solid var(--dxp-line);
+		}
+		&.is-fullscreen {
+			position: fixed;
+			inset: calc(var(--dxp-nav-height) + 12px) 12px
+				calc(var(--dxp-bottom-height) + var(--dxp-safe-bottom) + 12px);
+			z-index: 1250;
+			display: grid;
+			grid-template-rows: 1fr auto;
+			.dxp-map-canvas {
+				height: 100%;
+			}
+		}
+	}
+	.dxp-gym-selection {
+		> img {
+			width: calc(100% + 40px);
+			max-width: none;
+			height: 200px;
+			margin: 0 -20px 12px;
+			object-fit: cover;
+			mask-image: linear-gradient(#000 70%, transparent);
+		}
+		h2 {
+			font-size: 27px;
+			margin: 0 0 6px;
+		}
+		.dxp-selected-score {
+			font: 700 36px / 1 var(--dxp-font);
+			color: var(--dxp-accent);
+		}
+		p {
+			color: var(--dxp-secondary);
+			margin: 8px 0;
+		}
+	}
+	&[data-dxp-screen="map"] {
+		#dxgym-content > .dxgym-hero {
+			min-height: 160px;
+			padding-top: 24px;
+			margin-bottom: 16px;
+			.dxgym-hero-photo-control,
+			.dxgym-hero-photo-caption,
+			.dxp-finder-link {
+				display: none;
+			}
+		}
+		.dxgym-map {
+			height: clamp(360px, 55dvh, 760px);
+			border: 0;
+			border-radius: 0;
+		}
+		.dxp-gym-selection {
+			position: sticky;
+			bottom: calc(var(--dxp-bottom-height) + var(--dxp-safe-bottom));
+			z-index: 650;
+			max-height: 52dvh;
+			overflow-y: auto;
+			&[data-sheet-state="collapsed"] {
+				max-height: 110px;
+			}
+			&[data-sheet-state="expanded"] {
+				max-height: 82dvh;
+			}
+		}
+	}
+	.dxgym-comparison {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(260px, 1fr);
+		grid-template-columns: none;
+		gap: 0;
+		max-width: 100%;
+		overflow-x: auto;
+		scroll-snap-type: x proximity;
+		.dxgym-compare-card {
+			min-width: 0;
+			padding: 0 16px 20px;
+			border: 0;
+			border-right: 1px solid var(--dxp-line);
+			scroll-snap-align: start;
+		}
+		.dxgym-compare-visual {
+			min-height: 260px;
+			border: 0;
+			border-radius: 0;
+			img {
+				height: 240px;
+				width: 100%;
+				object-fit: cover;
+				mask-image: linear-gradient(#000 55%, transparent);
+			}
+		}
+		.dxgym-compare-visual__caption {
+			position: relative;
+			margin-top: -60px;
+			padding: 0;
+			background: none;
+			color: var(--dxp-text);
+			h2 {
+				font-size: clamp(23px, 2.2vw, 32px);
+			}
+			.dxgym-score {
+				font: 700 40px / 1.2 var(--dxp-font);
+				color: var(--dxp-accent);
+			}
+		}
+		.dxgym-compare-scores > div {
+			min-height: 74px;
+			padding: 12px 0;
+			border-color: var(--dxp-line);
+			font-size: 14px;
+		}
+		.dxgym-bar {
+			height: 5px;
+			border-radius: 0;
+			background: var(--dxp-line);
+			i {
+				background: linear-gradient(
+					90deg,
+					var(--dxp-accent),
+					var(--dxp-lit)
+				);
+				box-shadow: 0 0 12px
+					color-mix(in srgb, var(--dxp-lit), transparent 70%);
+			}
+		}
+	}
+	.dxp-compare-tray {
+		position: fixed;
+		bottom: calc(var(--dxp-bottom-height) + var(--dxp-safe-bottom) + 12px);
+		left: 50%;
+		z-index: 900;
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		width: max-content;
+		max-width: calc(100% - 32px);
+		padding: 10px 16px;
+		transform: translateX(-50%);
+		border: 1px solid var(--dxp-accent);
+		background: var(--dxp-header);
+		box-shadow: 0 0 28px
+			color-mix(in srgb, var(--dxp-glow), transparent 25%);
+		font-size: 14px;
+	}
+	.dxgym-finder {
+		border-radius: 0;
+		background: transparent;
+		fieldset {
+			padding: 24px 0;
+			border: 0;
+		}
+		legend {
+			font: 600 clamp(26px, 3vw, 40px) / 1.15 var(--dxp-font);
+		}
+		.dxgym-finder-options label,
+		.dxgym-finder-refinements label {
+			border-radius: 2px;
+			background: color-mix(in srgb, var(--dxp-raised), transparent 25%);
+			border-color: var(--dxp-line);
+			&:has(input:checked) {
+				border-color: var(--dxp-accent);
+				box-shadow:
+					inset 0 -2px var(--dxp-accent),
+					0 0 30px
+						color-mix(in srgb, var(--dxp-glow), transparent 60%);
+			}
+		}
+	}
+	.dxgym-stats,
+	.dxgym-overview-middle,
+	.dxgym-overview-bottom {
+		gap: 20px;
+		> * {
+			border: 0;
+			border-bottom: 1px solid var(--dxp-line);
+			border-radius: 0;
+			background: transparent;
+			box-shadow: none;
+		}
+	}
+	@media (max-width: 767px) {
+		#dxgym-app .dxgym-table {
+			display: block;
+			min-width: 0;
+			thead {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				clip-path: inset(50%);
+				overflow: hidden;
+			}
+			tbody {
+				display: block;
+			}
+			tbody tr {
+				display: grid;
+				grid-template-columns: 28px minmax(0, 1fr) 65px 44px;
+				gap: 4px 8px;
+				padding: 12px 0;
+				border-bottom: 1px solid var(--dxp-line);
+			}
+			:where(td, th) {
+				padding: 0;
+				border: 0;
+				min-width: 0;
+			}
+			.dxgym-table-rank {
+				grid-column: 1;
+				grid-row: 1;
+				font-size: 20px;
+				align-self: center;
+			}
+			th[scope="row"] {
+				grid-column: 2;
+				grid-row: 1;
+			}
+			.dxgym-table-name {
+				gap: 8px;
+				font-size: 14px;
+				img {
+					width: 44px;
+					height: 44px;
+				}
+			}
+			[data-label="Location"] {
+				grid-column: 2 / 4;
+				grid-row: 2;
+				color: var(--dxp-muted);
+				font-size: 12px;
+				&::before {
+					display: none;
+				}
+			}
+			[data-label="Overall"] {
+				grid-column: 3;
+				grid-row: 1;
+				align-self: center;
+				&::before {
+					display: none;
+				}
+				.dxgym-score {
+					font-size: 23px;
+				}
+			}
+			td:last-child {
+				grid-column: 4;
+				grid-row: 1 / 4;
+				button,
+				a {
+					min-width: 40px;
+					width: 40px;
+					padding: 6px;
+					font-size: 11px;
+				}
+			}
+			tr:not(.is-expanded)
+				[data-label]:not(
+					[data-label="Overall"],
+					[data-label="Location"]
+				) {
+				display: none;
+			}
+			tr.is-expanded
+				[data-label]:not(
+					[data-label="Overall"],
+					[data-label="Location"]
+				) {
+				grid-column: 2 / 4;
+				display: flex;
+				justify-content: space-between;
+				gap: 12px;
+				padding-block: 5px;
+				font-size: 13px;
+			}
+		}
+		.dxp-league-map {
+			display: none;
+			&.is-fullscreen {
+				display: grid;
+			}
+		}
+		.dxp-expand-map {
+			width: 100%;
+		}
+	}
+	@media (min-width: 1100px) {
+		#dxgym-content > .dxgym-hero {
+			margin-inline: -32px;
+			padding: 56px 32px 32px;
+			min-height: 310px;
+		}
+		.dxp-finder-link {
+			position: absolute;
+			right: 32px;
+			bottom: 32px;
+			width: 280px;
+		}
+		.dxp-league-layout {
+			grid-template-columns: minmax(0, 1fr) minmax(320px, 30%);
+		}
+		.dxp-league-map {
+			position: sticky;
+			top: calc(var(--dxp-nav-height) + 16px);
+		}
+		.dxgym-filters.is-expanded {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			> label:not(.dxgym-search) {
+				grid-column: auto;
+			}
+			.dxgym-search {
+				grid-column: 1 / 4;
+			}
+		}
+		&[data-dxp-screen="map"] .dxp-gym-selection {
+			max-width: 560px;
+			margin-top: -210px;
+			margin-left: 24px;
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--fitness.dxgym-page #dxgym-app {
+	.dxgym-table-scroll {
+		margin-inline: 0;
+	}
+	.dxgym-table {
+		min-width: 0;
+	}
+	.dxgym-table .dxgym-table-name {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.dxgym-table .dxgym-table-name > img {
+		position: static;
+		inset: auto;
+		width: 44px;
+		height: 44px;
+		flex: 0 0 44px;
+		opacity: 1;
+		mask-image: none;
+		z-index: auto;
+	}
+	.dxgym-table .dxgym-table-name > span:last-child {
+		font: 600 14px/1.25 var(--dxp-font);
+		letter-spacing: 0;
+		max-width: none;
+	}
+	.dxgym-table tbody tr {
+		background: transparent;
+		border-radius: 0;
+	}
+	.dxgym-table .dxgym-table-rank::before {
+		content: none;
+	}
+	.dxgym-table .dxgym-table-rank {
+		border: 0;
+		padding: 0;
+	}
+	.dxgym-table .dx-app-context-tools {
+		display: flex;
+	}
+	.dxgym-table .dx-app-context-tools button {
+		font-size: 11px;
+		padding: 4px;
+		min-height: 32px;
+	}
+	.dxgym-hero {
+		position: relative;
+	}
+	.dxgym-hero-photo-control,
+	.dxgym-hero-photo-caption {
+		position: relative;
+		inset: auto;
+		margin: 12px 0 0;
+	}
+	.dxgym-hero-photo-caption {
+		display: none;
+	}
+	@media (max-width: 1199px) {
+		.dxgym-table tbody tr {
+			display: grid;
+			grid-template-columns: 28px minmax(0, 1fr) 65px 44px;
+			padding: 12px 0;
+			gap: 4px 8px;
+		}
+		.dxgym-table tbody tr > td,
+		.dxgym-table tbody tr > th {
+			padding: 0;
+			border: 0;
+		}
+		.dxgym-table tbody tr th[scope="row"] {
+			grid-area: 1 / 2;
+		}
+		.dxgym-table tbody tr td[data-label="Overall"] {
+			grid-area: 1 / 3;
+			padding: 0;
+		}
+		.dxgym-table tbody tr td[data-label="Overall"] .dxgym-score {
+			font-size: 23px;
+		}
+		.dxgym-table tbody tr td[data-label="Location"] {
+			grid-area: 2 / 2 / auto / 4;
+		}
+		.dxgym-table tbody tr > td:last-child {
+			grid-area: 1 / 4 / 4 / 5;
+			padding: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+		.dxgym-table tbody tr > td:last-child a {
+			padding: 4px;
+			min-width: 40px;
+			min-height: 40px;
+			font-size: 10px;
+			border-color: var(--dxp-line);
+			background: transparent;
+			color: var(--dxp-accent);
+		}
+		.dxgym-table
+			tbody
+			tr:not(.is-expanded)
+			td[data-label]:not(
+				[data-label="Overall"],
+				[data-label="Location"]
+			) {
+			display: none;
+		}
+		.dxgym-table
+			tbody
+			tr.is-expanded
+			td[data-label]:not(
+				[data-label="Overall"],
+				[data-label="Location"]
+			) {
+			grid-column: 2 / 4;
+			display: flex;
+			justify-content: space-between;
+		}
+		.dxgym-table thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			clip-path: inset(50%);
+			overflow: hidden;
+		}
+		.dxgym-table,
+		.dxgym-table tbody {
+			display: block;
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--fitness.dxgym-page #dxgym-app {
+	.dxgym-slideshow-controls {
+		position: relative;
+		inset: auto;
+		display: flex;
+		gap: 12px;
+		align-items: center;
+		margin-top: 16px;
+	}
+	.dxgym-slideshow-credit {
+		font-size: 11px;
+		color: var(--dxp-secondary);
+	}
+	.dxgym-slideshow-toggle {
+		font-size: 10px;
+		padding: 8px;
+		min-height: 36px;
+	}
+	.dxp-finder-link {
+		margin-top: 16px;
+	}
+	.dxgym-table .dxgym-table-name .dxgym-branch {
+		font: 600 14px/1.25 var(--dxp-font);
+	}
+	.dxgym-table .dxgym-table-name .dxgym-chain {
+		font: 500 10px/1.4 var(--dxp-body);
+	}
+	.dxgym-table td[data-label="Overall"] {
+		background: transparent;
+	}
+	.dxgym-table td[data-label="Overall"] .dxgym-score {
+		font-weight: 700;
+		color: var(--dxp-accent) !important;
+	}
+	@media (min-width: 1100px) {
+		.dxgym-slideshow-controls {
+			max-width: 65%;
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--fitness #dxgym-app {
+	:is(.dxgym-button, .dxgym-link, .dxgym-slideshow-toggle) {
+		border-color: var(--dxp-accent);
+		color: var(--dxp-accent);
+		font-family: var(--dxp-body);
+		border-radius: 2px;
+	}
+	.dxgym-button:not(.dxgym-button--quiet) {
+		background: var(--dxp-accent);
+		color: var(--dxp-bg);
+	}
+	:is(.dxgym-compare-visual__caption h2, .dxgym-compare-card h2) {
+		font-family: var(--dxp-font);
+	}
+	.dxgym-compare-scores strong {
+		color: var(--dxp-secondary);
+	}
+	.dxgym-hero .dxgym-slideshow-controls {
+		position: relative !important;
+		bottom: auto !important;
+		right: auto !important;
+		left: auto !important;
+	}
+	.dxgym-hero .dxp-finder-link {
+		font-size: 24px;
+	}
+	@media (max-width: 1099px) {
+		.dxgym-hero .dxp-finder-link {
+			position: relative;
+			inset: auto;
+		}
+	}
+}
+
+html body.dx-app-premium.dx-app--fitness #dxgym-app {
+	.dxgym-hero .dxgym-hero-slideshow {
+		opacity: 1;
+	}
+	.dxgym-hero::before {
+		opacity: 0.65;
+	}
+	.dxgym-hero::after {
+		background: linear-gradient(0deg, var(--dxp-bg), transparent 85%),
+			linear-gradient(90deg, #030906d9, #03090620 80%);
+	}
+	.dxgym-filters .dxgym-search {
+		min-height: 48px;
+		height: 48px;
+	}
+	.dxgym-filters .dxgym-search input {
+		min-height: 46px;
+		height: 46px;
+	}
+	@media (max-width: 767px) {
+		#dxgym-content > .dxgym-hero {
+			padding-top: 24px;
+			padding-bottom: 16px;
+			min-height: 250px;
+		}
+		.dxgym-hero p:not(.dxgym-eyebrow) {
+			margin-top: 0;
+			line-height: 1.5;
+		}
+		.dxgym-slideshow-controls {
+			order: 5;
+			margin-top: 4px;
+		}
+		.dxgym-slideshow-toggle {
+			min-height: 32px;
+		}
+		.dxp-finder-link {
+			margin-top: 8px;
+			padding-block: 8px;
+		}
+		.dxgym-table .dxgym-table-name .dxgym-branch {
+			font-size: 14px;
+		}
+		.dxp-league-heading {
+			gap: 8px;
+		}
+		.dxp-expand-map {
+			font-size: 12px;
+			width: auto;
+		}
+		.dxgym-table .dx-app-context-tools {
+			gap: 4px;
+		}
+	}
+}
+
+/* A compact map workspace, matching Transit's explorer hierarchy. */
+html body.dx-app-premium.dx-app--fitness[data-dxp-screen="map"] #dxgym-content {
+ > .dxgym-hero { display:none!important; }
+ .dxp-gym-map-workspace { margin:24px 0 40px; border:1px solid var(--dxp-line); background:var(--dxp-raised); }
+ .dxp-gym-map-toolbar { display:grid; grid-template-columns:1fr auto; gap:18px 24px; padding:24px; border-bottom:1px solid var(--dxp-line); }
+ .dxp-gym-map-title { grid-column:1/-1; }
+ .dxp-gym-map-title > span,.dxp-gym-map-placeholder > span { color:var(--dxp-accent); font-size:10px; letter-spacing:.16em; }
+ .dxp-gym-map-title h1 { color:var(--dxp-text)!important; margin:8px 0 0; font:400 clamp(26px,3vw,40px)/1.1 var(--dxp-font); letter-spacing:-.035em; }
+ .dxp-gym-map-toolbar .dxgym-filters { margin:0!important; padding:0!important; align-self:start; }
+ .dxp-gym-map-toolbar .dxgym-view-switch { margin:0!important; align-self:start; display:flex; gap:6px; }
+ .dxp-gym-map-toolbar .dxgym-view-switch a { min-height:46px; padding:12px 18px!important; box-sizing:border-box; }
+ .dxp-gym-map-layout { display:grid; grid-template-columns:minmax(0,1fr) 340px; align-items:stretch; }
+ .dxp-gym-map-layout > .dxgym-map { width:100%!important; height:clamp(420px,65dvh,760px)!important; min-height:0!important; margin:0!important; border:0!important; border-radius:0!important; }
+ .dxp-gym-map-placeholder { padding:32px 26px; border-left:1px solid var(--dxp-line); background:linear-gradient(145deg,#d7ad570a,transparent 70%); }
+ .dxp-gym-map-placeholder h2 { color:var(--dxp-text)!important; margin:20px 0 14px; font:400 34px/1.1 var(--dxp-font); letter-spacing:-.035em; }
+ .dxp-gym-map-placeholder p { color:var(--dxp-secondary); font-size:14px; font-weight:300; line-height:1.6; }
+ .dxp-gym-map-layout > .dxp-gym-selection { position:relative!important; inset:auto!important; width:auto!important; max-width:none!important; margin:0!important; max-height:760px; overflow:auto; border:0; border-left:1px solid var(--dxp-line); padding:24px; }
+ .dxp-gym-map-layout > .dxp-gym-selection > img { width:100%; height:150px; object-fit:cover; }
+ .dxp-gym-map-workspace > .dxgym-map-note { margin:0!important; padding:14px 24px!important; border-top:1px solid var(--dxp-line); font-size:11px!important; line-height:1.5; }
+}
+@media(max-width:850px){html body.dx-app-premium.dx-app--fitness[data-dxp-screen="map"] #dxgym-content {
+ .dxp-gym-map-toolbar { grid-template-columns:1fr; padding:18px; gap:16px; }
+ .dxp-gym-map-title { grid-column:auto; }
+ .dxp-gym-map-layout { grid-template-columns:1fr; }
+ .dxp-gym-map-layout > .dxgym-map { height:58dvh!important; min-height:340px!important; }
+ .dxp-gym-map-placeholder,.dxp-gym-map-layout > .dxp-gym-selection { border-left:0; border-top:1px solid var(--dxp-line); padding:24px; }
+ .dxp-gym-map-placeholder h2 { font-size:28px; margin-top:12px; }
+}}

@@ -7,6 +7,8 @@ module.exports = {
 	...wordpressConfig,
 	entry: {
 		index: resolve(__dirname, "assets/main.js"),
+		apps: resolve(__dirname, "assets/apps/index.js"),
+		"apps-premium": resolve(__dirname, "assets/apps/premium/index.js"),
 	},
 	plugins: wordpressConfig.plugins.map((plugin) => {
 		if (!(plugin instanceof DependencyExtractionWebpackPlugin)) return plugin;

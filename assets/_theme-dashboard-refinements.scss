@@ -278,7 +278,10 @@ body:has(.dx-book-hero) {
 
 			.navbar-toggler-line {
 				background: #000 !important;
-				transition: background-color 350ms ease, transform 350ms ease, opacity 350ms ease;
+				transition:
+					background-color 350ms ease,
+					transform 350ms ease,
+					opacity 350ms ease;
 			}
 		}
 
@@ -295,14 +298,20 @@ body:has(.dx-book-hero) {
 			z-index: 9999;
 			background: #000;
 			pointer-events: none;
-			animation: dx-book-page-reveal 850ms cubic-bezier(.22, 1, .36, 1) both;
+			animation: dx-book-page-reveal 850ms cubic-bezier(0.22, 1, 0.36, 1)
+				both;
 		}
 	}
 }
 
 @keyframes dx-book-page-reveal {
-	from { opacity: 1; }
-	to { opacity: 0; visibility: hidden; }
+	from {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		visibility: hidden;
+	}
 }
 
 body.home #main .dx-mobile-services.is-cinema {
@@ -3088,7 +3097,7 @@ body #dxb-lightbox {
 #dxb-photo-map > .dx-photo-track-link {
 	display: flex;
 	width: fit-content;
-	margin-block-start: .45rem;
+	margin-block-start: 0.45rem;
 }
 
 body.dxbus-page .dxbus-app {
@@ -3133,8 +3142,7 @@ body.dxbus-page .dxbus-app {
 
 body.is-frontend #main :is(.dx-polls, .dx-poll-page)::before {
 	background: radial-gradient(ellipse at 15% 42%, #771b2d66, transparent 68%),
-		radial-gradient(ellipse at 93% 23%, #61162155, transparent 62%),
-		#180e11;
+		radial-gradient(ellipse at 93% 23%, #61162155, transparent 62%), #180e11;
 }
 
 body.is-frontend #main .dx-polls-archive {
@@ -3179,4 +3187,167 @@ body.is-frontend #main .dx-polls-archive {
 		opacity: 1;
 		transform: translateY(0);
 	}
+}
+
+/* Review freshness: three concise, equally weighted dashboard cards. */
+.dxgym-recent-lists {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.25rem;
+	> h2,
+	> p {
+		grid-column: 1 / -1;
+		margin: 0;
+	}
+	> p {
+		color: var(--dxgym-muted, #aab7b4);
+		margin-top: -0.7rem;
+	}
+	> div {
+		min-width: 0;
+		padding: 1.25rem;
+		border: 1px solid var(--dxgym-line, #303c39);
+		background: var(--dxgym-surface, #101817);
+		border-top: 2px solid var(--dxgym-gold, #d9b65f);
+	}
+	h3 {
+		margin: 0 0 0.8rem;
+		font-size: 1rem;
+		line-height: 1.4;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		display: grid;
+		gap: 0.3rem;
+		padding: 0.85rem 0;
+		margin: 0;
+		border-top: 1px solid var(--dxgym-line, #303c39);
+	}
+	li:last-child {
+		padding-bottom: 0;
+	}
+	a {
+		display: block;
+		text-decoration: none;
+		line-height: 1.4;
+		transition:
+			color 0.2s ease,
+			transform 0.2s ease;
+	}
+	a:hover {
+		color: var(--dxgym-gold, #d9b65f);
+		transform: translateX(3px);
+	}
+	a:focus-visible {
+		outline: 2px solid var(--dxgym-gold, #d9b65f);
+		outline-offset: 4px;
+	}
+	time {
+		color: var(--dxgym-muted, #aab7b4);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+	}
+	@media (max-width: 1050px) {
+		grid-template-columns: 1fr;
+		> div ul {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 1rem;
+		}
+	}
+	@media (max-width: 600px) {
+		> div ul {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		a {
+			transition: none;
+		}
+		a:hover {
+			transform: none;
+		}
+	}
+}
+/* Finder fields retain comfortable text and indicator clearance. */
+.dxgym-app .dxgym-finder-refinements {
+	label {
+		display: grid;
+		gap: 0.65rem;
+		padding: 1rem;
+	}
+	input[type="search"],
+	select {
+		box-sizing: border-box;
+		width: 100%;
+		min-width: 0;
+		min-height: 50px;
+		margin: 0;
+		padding: 0.75rem 1rem !important;
+		line-height: 1.4;
+	}
+	select {
+		padding-right: 3rem !important;
+		background-position: right 1rem center;
+	}
+}
+
+/* Shared website/app toolbar actions have one CTA treatment. */
+body.dxbus-page
+	.dxbus-app
+	.dxbus-topbar__actions
+	> button:not([data-dxbus-menu]) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.7rem;
+	min-height: 44px;
+	padding: 0.65rem 1rem;
+	margin: 0;
+	border: 1px solid var(--dxbus-line);
+	border-radius: 0;
+	background: #101416b8;
+	color: var(--dxbus-ink);
+	font:
+		500 0.8rem/1.4 Outfit,
+		sans-serif;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	transition:
+		background-color 0.2s ease,
+		border-color 0.2s ease,
+		color 0.2s ease;
+	&:hover,
+	&:focus-visible {
+		border-color: var(--dxbus-gold);
+		background: var(--dxbus-surface-raised);
+	}
+}
+body.dxbus-page .dxbus-app .dxbus-hero {
+	margin-top: calc(-1 * var(--workspace-bar-height, 65px));
+}
+body.dx-app-document .dxbus-app .dxbus-topbar {
+	top: calc(76px + env(safe-area-inset-top));
+}
+@media (max-width: 640px) {
+	body.dx-app-document .dxbus-app .dxbus-topbar {
+		top: calc(120px + env(safe-area-inset-top));
+	}
+}
+body.dxbus-page .dxbus-hero__content .dx-app-bridge {
+	margin: 1rem 0 0;
+	padding: 0.65rem 0;
+	background: transparent;
+	font-size: 0.8rem;
+}
+
+// Keep missing-location metadata compact inside the photograph information panel.
+#dxb-lightbox #dxb-photo-map > .dx-photo-location {
+	line-height: 1.35;
+	letter-spacing: 0.025em;
 }

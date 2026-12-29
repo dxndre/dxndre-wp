@@ -375,6 +375,9 @@ function dxcp_calendar_parse_ics( $content ) {
 
 /** Import never overwrites an agreed record, and clients cannot grant confirmed status. */
 function dxcp_calendar_import_content( $project_id, $content, $confirm_booked = false, $uid = 0 ) {
+ return dx_n118_calendar_lock(function()use($project_id,$content,$confirm_booked,$uid){return dxcp_calendar_import_content_unlocked($project_id,$content,$confirm_booked,$uid);});
+}
+function dxcp_calendar_import_content_unlocked( $project_id, $content, $confirm_booked = false, $uid = 0 ) {
 	$uid = $uid ?: get_current_user_id();
 	if ( ! dxcp_calendar_project( $project_id, $uid ) ) {
 		return new WP_Error( 'calendar_forbidden', 'This calendar is not available to your account.', array( 'status' => 403 ) );
@@ -413,6 +416,7 @@ function dxcp_calendar_import_content( $project_id, $content, $confirm_booked = 
 				++$skipped;
 				continue;
 			}
+			if($status==='scheduled'){$conflict=dx_n118_slot_conflict(['start'=>$event['start'],'end'=>$event['end']]);if($conflict){foreach($created as$record_id)wp_delete_post($record_id,true);return $conflict;}}
 			$id = wp_insert_post( array( 'post_type' => 'dxcp_session', 'post_status' => 'private', 'post_author' => $uid, 'post_title' => $event['title'], 'post_content' => $event['description'], 'meta_input' => array( '_dxcp_project_id' => absint( $project_id ), '_dxcp_start' => wp_date( 'Y-m-d\TH:i', $event['start'], $zone ), '_dxcp_end' => wp_date( 'Y-m-d\TH:i', $event['end'], $zone ), '_dxcp_start_utc' => gmdate( 'Y-m-d\TH:i:s\Z', $event['start'] ), '_dxcp_end_utc' => gmdate( 'Y-m-d\TH:i:s\Z', $event['end'] ), '_dxcp_location' => $event['location'], '_dxcp_join_url' => $event['url'], '_dxcp_status' => $status, '_dxcp_calendar_uid' => $event['uid'], '_dxcp_calendar_key' => $key, '_dxcp_calendar_imported_by' => $uid ) ), true );
 			if ( is_wp_error( $id ) || ! $id || 'private' !== get_post_status( $id ) || (int) get_post_meta( $id, '_dxcp_project_id', true ) !== (int) $project_id || get_post_meta( $id, '_dxcp_status', true ) !== $status || get_post_meta( $id, '_dxcp_start_utc', true ) !== gmdate( 'Y-m-d\TH:i:s\Z', $event['start'] ) || get_post_meta( $id, '_dxcp_end_utc', true ) !== gmdate( 'Y-m-d\TH:i:s\Z', $event['end'] ) || dxcp_calendar_session_time( $id ) !== $event['start'] || dxcp_calendar_session_time( $id, 'end' ) !== $event['end'] ) {
 				if ( ! is_wp_error( $id ) && $id ) {

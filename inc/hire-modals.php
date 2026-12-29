@@ -110,6 +110,14 @@
 							and I’m developing N118 Fitness coaching. Choose a service or tell me what you have in mind.
 						</p>
 
+						<div class="dx-hire-industries" data-client-industries>
+							<label for="dx-client-industry">Choose your service area</label>
+							<select id="dx-client-industry" data-client-industry><option value="digital">Web & digital services</option><option value="photography">Photography</option><option value="fitness">Fitness & coaching</option></select>
+							<div data-client-service="digital"><h6>Web & digital services</h6><p>Design, WordPress, custom development and ongoing support for your project.</p><a class="dx-cta" href="<?php echo esc_url(home_url('/services/')); ?>">Explore digital services ↗</a></div>
+							<div data-client-service="photography"><h6>Photography</h6><p>Photography for people, places, events and brands. We’ll confirm the brief before booking.</p><a class="dx-cta" href="<?php echo esc_url(home_url('/service/photography/')); ?>">Explore photography ↗</a></div>
+							<div data-client-service="fitness"><h6>N118 Fitness</h6><p>Coaching is coming soon. Explore the journey and join the waitlist for updates.</p><a class="dx-cta" href="<?php echo esc_url(home_url('/fitness/n118-fitness/')); ?>">Discover N118 Fitness ↗</a></div>
+							<p class="screen-reader-text" role="status" data-client-industry-status></p>
+						</div>
 						<div class="button-container">
 							<a href="/services/" class="btn btn-primary">
 								View Services & Pricing
@@ -174,9 +182,10 @@
 							My background spans senior WordPress development, UX, and front-end engineering.
 						</p>
 
+<div class="dx-hire-industries"><label for="dx-recruiter-industry">Explore my experience by industry</label><select id="dx-recruiter-industry" data-recruiter-industry><option value="web-development">Web development</option><option value="customer-services">Customer services</option><option value="event-stewarding">Event stewarding & security</option></select></div>
 						<div class="button-container recruiter-actions">
 
-							<a href="<?php echo esc_url(home_url('/cv/')); ?>" class="btn btn-primary">Explore my CV <span aria-hidden="true">↗</span></a>
+							<a href="<?php echo esc_url(home_url('/cv/')); ?>" class="btn btn-primary" data-recruiter-cv>Explore my CV <span aria-hidden="true">↗</span></a>
                             <a href="<?php echo esc_url(home_url('/recruiter-room/')); ?>" class="btn btn-secondary">Private portfolio <span aria-hidden="true">↗</span></a>
 
 							<?php if ($linkedin || $github) : ?>

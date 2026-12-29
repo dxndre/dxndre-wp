@@ -93,6 +93,17 @@ function dxcp_business_client_form( $client, $categories ) {
 		</form>
 	</article>
 	<?php if ( ! empty( $client['id'] ) ) : ?>
+        <?php if (function_exists('dxbs_create_invitation')) : ?>
+        <article class="dxcp-card">
+            <?php dxcp_card_heading('CLIENT ACCESS', 'Invite a client account'); ?>
+            <p>Create a single-use invitation for an existing subscriber or client account whose email matches this client. The link expires after 48 hours. Activation links the account; it never changes its password or permissions.</p>
+            <?php dxcp_business_form('dxbs_create_invitation'); ?>
+            <input type="hidden" name="client_id" value="<?php echo absint($client['id']); ?>">
+            <label class="dxcp-field"><span>Account to invite</span><?php wp_dropdown_users(['name'=>'account_id', 'selected'=>absint($client['wp_user_id'] ?? 0), 'show_option_none'=>'Choose the client’s account', 'option_none_value'=>0, 'role__in'=>['subscriber','client']]); ?></label>
+            <label class="dxcp-checkbox"><input type="checkbox" name="email_invitation" value="1"><span>Queue the invitation email through the notification service</span></label><button type="submit" class="dxcp-btn dxcp-btn--small">Create invitation link</button></form>
+            <p class="dxcp-muted">Create the client’s WordPress account first if they do not yet have one. Email delivery is optional; local and test environments simulate delivery.</p>
+        </article>
+        <?php endif; ?>
         <?php $projects = dxcp_hq_projects_for_client( $client ); ?>
         <article class="dxcp-card">
             <?php dxcp_card_heading( '', 'Client work and accounts' ); ?>
